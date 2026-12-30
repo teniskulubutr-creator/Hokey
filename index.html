@@ -966,7 +966,7 @@ async function fetchOddsApi() {
   }
 }
 
-// 3) EliteProspects API (Avrupa Ligleri & NHL - Ücretsiz Personal Plan)
+// 3) EliteProspects API (X-Api-Key başlığı ile)
 async function fetchEliteProspects() {
   const l = LEAGUES[state.activeLeague];
   const key = document.getElementById("epKey")?.value.trim();
@@ -984,8 +984,11 @@ async function fetchEliteProspects() {
   } else {
     try {
       showToast(`${l.code} EliteProspects'ten çekiliyor...`);
-      const url = `https://api.eliteprospects.com/v1/games?league=${encodeURIComponent(l.epSlug)}&date=${today}&limit=25&apiKey=${encodeURIComponent(key)}`;
-      const res = await fetch(url, { cache: "no-store" });
+      const url = `https://api.eliteprospects.com/v1/games?league=${encodeURIComponent(l.epSlug)}&date=${today}&limit=25`;
+      const res = await fetch(url, {
+        cache: "no-store",
+        headers: { "X-Api-Key": key }
+      });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       games = data.data || [];
