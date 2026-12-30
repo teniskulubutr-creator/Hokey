@@ -1,1 +1,942 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>RinkSci AI — Buz Hokeyi Tahmin Botu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1120;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 84px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"], select, input[type="text"] { font-size: 16px; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 8px); }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30">
 
+  <!-- Üst Uygulama Çubuğu -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <i data-lucide="snowflake" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-white leading-none">RinkSci AI</h1>
+          <p class="text-[11px] text-slate-400 mt-0.5">Buz Hokeyi Poisson &amp; Sharp Motor</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btnAutoRefresh" class="px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-[11px] font-semibold text-slate-300 border border-slate-700">
+          Oto (15sn): Kapalı
+        </button>
+        <button id="btnFetchLive" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-xs font-semibold text-emerald-400 border border-slate-700">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Fikstürü Yenile</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Lig Seçici Şerit -->
+    <div class="max-w-xl mx-auto mt-3 flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="leaguePills"></div>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-white shadow-2xl max-w-[90vw] text-center"></div>
+
+  <!-- CLV Modal -->
+  <div id="clvModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="clvModalTitle" class="text-sm font-extrabold text-white">Kapanış Oranı (CLV)</h3>
+        <button id="btnCloseClvModal" class="text-xs text-slate-400 hover:text-white font-bold">Kapat</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-xs">
+        <select id="clvSide" class="bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-white">
+          <option value="ml1">Taraf: MS 1</option>
+          <option value="ml2">Taraf: MS 2</option>
+          <option value="over">Taraf: Üst</option>
+          <option value="under">Taraf: Alt</option>
+        </select>
+        <input id="clvOpen" inputmode="decimal" placeholder="Alınan Oran" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+        <input id="clvClose" inputmode="decimal" placeholder="Kapanış Oranı" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+      </div>
+      <button id="btnSaveClvModal" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">🔒 CLV Kaydet</button>
+    </div>
+  </div>
+
+  <!-- Ana İçerik -->
+  <main class="max-w-xl mx-auto px-3.5 pt-4 space-y-4">
+
+    <!-- SEKME 1: MAÇLAR -->
+    <section id="tab-matches" class="space-y-4">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 flex items-center justify-between gap-2">
+        <div>
+          <span id="leagueBadge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30">NHL</span>
+          <h2 id="leagueFullName" class="text-sm font-bold text-white mt-1">National Hockey League</h2>
+          <p id="leagueMeta" class="text-xs text-slate-400 mt-0.5">3×20 dk • Poisson Gol &amp; OT/SO Modeli</p>
+        </div>
+        <button id="btnNewCustomMatch" class="shrink-0 px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 active:scale-95 transition text-xs font-bold text-white">
+          + Maç Ekle
+        </button>
+      </div>
+
+      <!-- Fikstür Listesi -->
+      <div id="matchList" class="space-y-3"></div>
+
+      <!-- Analiz Sonuç Paneli -->
+      <div id="analysisResultPanel" class="hidden space-y-3">
+        <div class="rounded-2xl bg-gradient-to-b from-slate-900 to-slate-900/90 border border-slate-800 p-4 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-semibold text-sky-400 uppercase tracking-wider" id="resLeagueTag">NHL BİLİMSEL TAHMİN</span>
+              <h3 class="text-base font-extrabold text-white mt-0.5" id="resMatchTitle">Takım A vs Takım B</h3>
+            </div>
+            <span id="resOtBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-semibold text-slate-300 border border-slate-700">OT/SO: %23.0</span>
+          </div>
+
+          <div class="rounded-xl bg-slate-800/80 border border-slate-700/70 p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-300 uppercase tracking-wider">Kazanma Olasılığı (OT/SO Dahil)</span>
+              <span id="resWinnerPick" class="font-extrabold text-emerald-400">MS 1 (%58.4)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden flex">
+              <div id="resWinBarHome" class="bg-sky-500 h-full transition-all" style="width: 58%"></div>
+              <div id="resWinBarAway" class="bg-rose-500 h-full transition-all" style="width: 42%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span id="resHomeWinLabel">Ev: %58</span>
+              <span id="resDrawLabel" class="font-semibold text-amber-300">60dk Beraberlik: %23</span>
+              <span id="resAwayWinLabel">Dep: %42</span>
+            </div>
+            <div id="resFairOddsRow" class="flex justify-between text-[10px] text-slate-300 pt-1 border-t border-slate-700/60"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-800/70 p-2.5 border border-slate-700/60">
+              <div class="text-[10px] text-slate-400 uppercase">Tahmini Toplam</div>
+              <div id="resTotalGoals" class="text-lg font-extrabold text-emerald-400 mt-0.5">6.12</div>
+            </div>
+            <div class="rounded-xl bg-slate-800/70 p-2.5 border border-slate-700/60">
+              <div class="text-[10px] text-slate-400 uppercase">Beklenen xG</div>
+              <div id="resTeamGoals" class="text-sm font-bold text-white mt-1">3.3 - 2.8</div>
+            </div>
+            <div class="rounded-xl bg-slate-800/70 p-2.5 border border-slate-700/60">
+              <div class="text-[10px] text-slate-400 uppercase">KG Var (BTTS)</div>
+              <div id="resBttsProb" class="text-lg font-extrabold text-amber-400 mt-0.5">%88</div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Periyot &amp; Gol Baremi Olasılıkları</h4>
+            <div id="resPeriodsGrid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <div id="resNotesBox" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/25 p-3 space-y-1">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-amber-400">
+              <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+              <span>Kaleci, B2B &amp; Sharp Model Notları</span>
+            </div>
+            <ul id="resNotesList" class="text-xs text-slate-300 space-y-1 pl-1"></ul>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Önerilen Bahisler (+EV &amp; Kelly)</h4>
+              <span class="text-[11px] text-slate-400">De-Vigged Poisson</span>
+            </div>
+            <div id="resValueBets" class="space-y-2"></div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Toplam Gol Olasılık Dağılımı (60 dk)</h4>
+              <span id="chartLineLabel" class="text-[11px] text-sky-400 font-semibold">Barem: 5.5</span>
+            </div>
+            <div class="relative h-52 w-full">
+              <canvas id="simChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 2: ÖZEL MAÇ ANALİZİ -->
+    <section id="tab-simulator" class="hidden space-y-4">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">Özel Hokey Maçı Analizi</h2>
+            <p class="text-xs text-slate-400">GF/G, GA/G, Kaleci SV% ve Büro Oranlarını gir</p>
+          </div>
+          <select id="simLeagueSelect" class="bg-slate-800 border border-slate-700 text-xs font-bold text-white rounded-xl px-2.5 py-2"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-2 rounded-xl bg-slate-800/50 p-3 border border-slate-700/50">
+            <div class="text-[11px] font-bold text-sky-400 uppercase">Ev Sahibi</div>
+            <input id="inHomeName" type="text" value="Edmonton Oilers" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white" />
+            <div class="grid grid-cols-2 gap-1.5">
+              <div><label class="text-[10px] text-slate-400">Atılan (GF)</label><input id="inHomeGf" type="number" step="0.05" value="3.45" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" /></div>
+              <div><label class="text-[10px] text-slate-400">Yenilen (GA)</label><input id="inHomeGa" type="number" step="0.05" value="2.80" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" /></div>
+              <div><label class="text-[10px] text-slate-400">Kaleci SV%</label><input id="inHomeSv" type="number" step="0.1" value="90.8" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" /></div>
+              <div><label class="text-[10px] text-slate-400">B2B? (0=Evet)</label><input id="inHomeRest" type="number" min="0" max="5" value="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" /></div>
+            </div>
+          </div>
+
+          <div class="space-y-2 rounded-xl bg-slate-800/50 p-3 border border-slate-700/50">
+            <div class="text-[11px] font-bold text-rose-400 uppercase">Deplasman</div>
+            <input id="inAwayName" type="text" value="Colorado Avalanche" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white" />
+            <div class="grid grid-cols-2 gap-1.5">
+              <div><label class="text-[10px] text-slate-400">Atılan (GF)</label><input id="inAwayGf" type="number" step="0.05" value="3.30" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" /></div>
+              <div><label class="text-[10px] text-slate-400">Yenilen (GA)</label><input id="inAwayGa" type="number" step="0.05" value="2.95" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" /></div>
+              <div><label class="text-[10px] text-slate-400">Kaleci SV%</label><input id="inAwaySv" type="number" step="0.1" value="90.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" /></div>
+              <div><label class="text-[10px] text-slate-400">B2B? (0=Evet)</label><input id="inAwayRest" type="number" min="0" max="5" value="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Büro Oranları (OT/SO Dahil &amp; Toplam Gol)</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-slate-800/60 p-2.5 border border-slate-700/60">
+              <label class="text-[10px] font-bold text-slate-400">Maç Sonucu (MS1 / MS2)</label>
+              <div class="flex gap-1.5 mt-1">
+                <input id="inOddsH" type="number" step="0.01" value="1.80" placeholder="MS1" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-sky-400" />
+                <input id="inOddsA" type="number" step="0.01" value="2.05" placeholder="MS2" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-rose-400" />
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-800/60 p-2.5 border border-slate-700/60">
+              <label class="text-[10px] font-bold text-slate-400">Toplam Gol (Barem / Ü / A)</label>
+              <div class="flex gap-1 mt-1">
+                <input id="inLineTotal" type="number" step="0.5" value="6.5" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs font-bold text-white" />
+                <input id="inOddsOver" type="number" step="0.01" value="1.90" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-emerald-400" />
+                <input id="inOddsUnder" type="number" step="0.01" value="1.90" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-rose-400" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="btnRunCustomSim" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-600 hover:to-cyan-600 active:scale-[0.99] transition font-extrabold text-sm text-white shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2">
+          <i data-lucide="target" class="w-4 h-4"></i>
+          <span>Poisson Hokey Tahminini Hesapla</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SEKME 3: KASA & TR MODU -->
+    <section id="tab-bankroll" class="hidden space-y-4">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">Kasa, CLV &amp; TR Modu</h2>
+            <p class="text-xs text-slate-400">Çeyrek Kelly (maks. %3 / bahis)</p>
+          </div>
+          <i data-lucide="wallet" class="w-5 h-5 text-emerald-400"></i>
+        </div>
+        <div id="clvSummaryBox" class="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3 text-xs text-slate-300">
+          CLV Kaydı: 0 maç • Ort. CLV: -
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex-1"><label class="text-[11px] text-slate-400">Toplam Kasa (TL)</label><input id="inBankroll" type="number" value="10000" step="500" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white" /></div>
+          <div class="w-44"><label class="text-[11px] text-slate-400">Min. EV Eşiği</label><select id="inMinEv" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-sm font-bold text-white"><option value="0.02">%2.0</option><option value="0.03" selected>%3.0</option><option value="0.05">%5.0</option><option value="-0.15">TR Modu (En İyi 1)</option></select></div>
+        </div>
+      </div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Kayıtlı Değer Bahislerim</h3>
+          <button id="btnClearSlip" class="text-xs text-rose-400 font-semibold hover:underline">Temizle</button>
+        </div>
+        <div id="savedBetsList" class="space-y-2 text-xs text-slate-400"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Alt Navigasyon -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 safe-bottom">
+    <div class="max-w-xl mx-auto grid grid-cols-3 h-16">
+      <button data-tab="matches" class="nav-btn flex flex-col items-center justify-center gap-1 text-sky-400 font-bold"><i data-lucide="trophy" class="w-5 h-5"></i><span class="text-[10px]">Maçlar</span></button>
+      <button data-tab="simulator" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium"><i data-lucide="sliders" class="w-5 h-5"></i><span class="text-[10px]">Özel Maç</span></button>
+      <button data-tab="bankroll" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium"><i data-lucide="wallet" class="w-5 h-5"></i><span class="text-[10px]">Kasa</span></button>
+    </div>
+  </nav>
+
+<script>
+const loadStore = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+const CLV_KEY = "rinksci_clv_v1";
+const BETS_KEY = "rinksci_bets_v1";
+const num = v => Number(String(v ?? "").replace(",", ".")) || 0;
+
+const LEAGUES = {
+  NHL:   { code: "NHL", name: "National Hockey League (ABD/Kanada)", avgGoals: 3.12, avgSv: 90.4, hca: 0.22, otRate: 0.23, oddsKey: "icehockey_nhl", espn: "nhl" },
+  AHL:   { code: "AHL", name: "American Hockey League", avgGoals: 3.05, avgSv: 90.0, hca: 0.20, otRate: 0.22, oddsKey: "icehockey_ahl", espn: null },
+  SHL:   { code: "SHL", name: "Swedish Hockey League (İsveç)", avgGoals: 2.68, avgSv: 91.0, hca: 0.24, otRate: 0.22, oddsKey: "icehockey_sweden_hockey_league", espn: null },
+  LIIGA: { code: "LIIGA", name: "Liiga (Finlandiya)", avgGoals: 2.62, avgSv: 90.8, hca: 0.23, otRate: 0.24, oddsKey: "icehockey_liiga", espn: null },
+  DEL:   { code: "DEL", name: "Deutsche Eishockey Liga (Almanya)", avgGoals: 2.88, avgSv: 90.2, hca: 0.24, otRate: 0.21, oddsKey: null, espn: null },
+  NL:    { code: "NL", name: "National League (İsviçre)", avgGoals: 2.75, avgSv: 90.7, hca: 0.22, otRate: 0.22, oddsKey: null, espn: null },
+  KHL:   { code: "KHL", name: "Kontinental Hockey League", avgGoals: 2.58, avgSv: 91.5, hca: 0.25, otRate: 0.23, oddsKey: null, espn: null }
+};
+
+let state = {
+  activeLeague: "NHL",
+  activeTab: "matches",
+  matches: [],
+  savedBets: loadStore(BETS_KEY, []),
+  simChartInstance: null
+};
+let ACTIVE_CLV_MATCH_ID = null;
+
+function getClv() { return loadStore(CLV_KEY, {}); }
+function renderClvSummary() {
+  const box = document.getElementById("clvSummaryBox");
+  if (!box) return;
+  const arr = Object.values(getClv());
+  if (!arr.length) { box.textContent = "CLV Kaydı: 0 maç • Ort. CLV: -"; return; }
+  const avg = arr.reduce((s, x) => s + Number(x.clvPct || 0), 0) / arr.length;
+  const pos = arr.filter(x => Number(x.clvPct || 0) > 0).length;
+  box.innerHTML = `CLV Kaydı: <strong>${arr.length}</strong> maç • Ort. CLV: <strong class="${avg >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${avg >= 0 ? '+' : ''}${avg.toFixed(2)}%</strong> (${pos} pozitif)`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+}
+
+function switchTab(tabName) {
+  state.activeTab = tabName;
+  ["matches", "simulator", "bankroll"].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+  });
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    const active = btn.dataset.tab === tabName;
+    btn.classList.toggle("text-sky-400", active);
+    btn.classList.toggle("font-bold", active);
+    btn.classList.toggle("text-slate-400", !active);
+  });
+  if (tabName === "bankroll") { renderClvSummary(); renderSavedBets(); }
+}
+
+function poissonPmf(k, lam) {
+  if (lam <= 0) return k === 0 ? 1 : 0;
+  let fact = 1;
+  for (let i = 2; i <= k; i++) fact *= i;
+  return Math.exp(-lam) * Math.pow(lam, k) / fact;
+}
+
+function devigTwoWay(o1, o2) {
+  const q1 = 1 / o1, q2 = 1 / o2;
+  let lo = 1.0, hi = 2.0;
+  for (let i = 0; i < 24; i++) {
+    const k = (lo + hi) / 2;
+    Math.pow(q1, k) + Math.pow(q2, k) > 1 ? lo = k : hi = k;
+  }
+  const k = (lo + hi) / 2;
+  const p1 = Math.pow(q1, k);
+  return [p1, 1 - p1];
+}
+
+function predictHockeyMatch(leagueCode, home, away, markets = []) {
+  const l = LEAGUES[leagueCode] || LEAGUES.NHL;
+  const notes = [];
+
+  // xG hesabı (Attack * Defense / LigOrt + Saha Avantajı)
+  let lamH = ((home.gf || l.avgGoals) * (away.ga || l.avgGoals)) / l.avgGoals + l.hca / 2;
+  let lamA = ((away.gf || l.avgGoals) * (home.ga || l.avgGoals)) / l.avgGoals - l.hca / 2;
+
+  // Kaleci Kurtarış Yüzdesi (SV%) düzeltmesi
+  const hSvDelta = ((home.sv || l.avgSv) - l.avgSv) * 0.12;
+  const aSvDelta = ((away.sv || l.avgSv) - l.avgSv) * 0.12;
+  lamA -= hSvDelta;
+  lamH -= aSvDelta;
+  if (Math.abs(hSvDelta) >= 0.12) notes.push(`${home.name} kaleci etkisi: ${hSvDelta > 0 ? '-' : '+'}${Math.abs(hSvDelta).toFixed(2)} xGA`);
+  if (Math.abs(aSvDelta) >= 0.12) notes.push(`${away.name} kaleci etkisi: ${aSvDelta > 0 ? '-' : '+'}${Math.abs(aSvDelta).toFixed(2)} xGA`);
+
+  // Back-to-Back (B2B) Yorgunluk
+  if (home.rest === 0) { lamH -= 0.18; lamA += 0.16; notes.push(`${home.name}: Back-to-Back yorgunluğu`); }
+  if (away.rest === 0) { lamA -= 0.22; lamH += 0.20; notes.push(`${away.name}: Deplasman Back-to-Back yorgunluğu`); }
+
+  lamH = Math.max(1.1, Math.min(5.5, lamH));
+  lamA = Math.max(1.0, Math.min(5.2, lamA));
+
+  // 60 dk Poisson matrisi (0..10 gol)
+  const MAXG = 10;
+  let pH60 = 0, pD60 = 0, pA60 = 0;
+  let pBtts = 0;
+  const totalDist = Array(MAXG * 2 + 1).fill(0);
+
+  for (let i = 0; i <= MAXG; i++) {
+    const pi = poissonPmf(i, lamH);
+    for (let j = 0; j <= MAXG; j++) {
+      const pj = poissonPmf(j, lamA);
+      const p = pi * pj;
+      if (i > j) pH60 += p;
+      else if (i === j) pD60 += p;
+      else pA60 += p;
+      if (i > 0 && j > 0) pBtts += p;
+      totalDist[i + j] += p;
+    }
+  }
+
+  // Uzatma / Penaltı (OT/SO) paylaşımı
+  const otEdge = (lamH - lamA) * 0.04;
+  const pHOt = Math.max(0.35, Math.min(0.65, 0.52 + otEdge));
+  const pHomeWin = pH60 + pD60 * pHOt;
+  const pAwayWin = pA60 + pD60 * (1 - pHOt);
+
+  // Büro Oranları (Power De-Vig + Sharp blending)
+  const ml = markets.find(m => m.type === "ML" && m.home > 1 && m.away > 1);
+  const tot = markets.find(m => m.type === "TOTAL" && m.line > 0 && m.over > 1 && m.under > 1);
+
+  let finalHWin = pHomeWin;
+  let finalAWin = pAwayWin;
+  if (ml) {
+    const [imp1, imp2] = devigTwoWay(ml.home, ml.away);
+    notes.push(`Sharp De-Vig MS1: %${(imp1 * 100).toFixed(1)} | Model: %${(pHomeWin * 100).toFixed(1)}`);
+    finalHWin = 0.50 * imp1 + 0.50 * pHomeWin;
+    finalAWin = 1 - finalHWin;
+  }
+
+  // Önerilen Bahisler (+EV & Kelly)
+  const recs = [];
+  const minEv = num(document.getElementById("inMinEv")?.value || "0.03");
+  const addRec = (market, pick, line, odds, prob) => {
+    const ev = prob * odds - 1;
+    if (ev >= Math.max(0, minEv) && minEv >= 0) {
+      recs.push({
+        market, pick, line, odds,
+        modelProb: prob * 100, ev: ev * 100,
+        stakePct: Math.min(3, Math.max(0, ev / (odds - 1)) * 100 * 0.25)
+      });
+    }
+  };
+
+  if (ml) {
+    addRec("Maç Sonucu (OT/SO)", "MS 1", "", ml.home, finalHWin);
+    addRec("Maç Sonucu (OT/SO)", "MS 2", "", ml.away, finalAWin);
+  }
+
+  let pOverLine = 0, pUnderLine = 0;
+  const line = tot ? tot.line : 5.5;
+  for (let g = 0; g < totalDist.length; g++) {
+    if (g > line) pOverLine += totalDist[g];
+    else if (g < line) pUnderLine += totalDist[g];
+  }
+  const pushAdj = pOverLine + pUnderLine;
+  const pOverClean = pushAdj > 0 ? pOverLine / pushAdj : 0.5;
+  const pUnderClean = 1 - pOverClean;
+
+  if (tot) {
+    addRec("Toplam Gol", `${tot.line} ÜST`, "", tot.over, pOverClean);
+    addRec("Toplam Gol", `${tot.line} ALT`, "", tot.under, pUnderClean);
+  }
+
+  // 1. Periyot Ü/A 1.5 Tahmini
+  const lam1P = (lamH + lamA) * 0.305;
+  const p1POver15 = 1 - poissonPmf(0, lam1P) - poissonPmf(1, lam1P);
+
+  return {
+    league: l, homeName: home.name, awayName: away.name,
+    homeWinProb: finalHWin * 100, awayWinProb: finalAWin * 100,
+    draw60Prob: pD60 * 100,
+    expH: lamH, expA: lamA, expTotal: lamH + lamA,
+    bttsProb: pBtts * 100,
+    p1POver15: p1POver15 * 100,
+    pOverLine: pOverClean * 100, pUnderLine: pUnderClean * 100,
+    line, totalDist,
+    ml, tot,
+    notes,
+    recs: recs.sort((a, b) => b.ev - a.ev)
+  };
+}
+
+function renderLeaguePills() {
+  const c = document.getElementById("leaguePills");
+  c.innerHTML = Object.keys(LEAGUES).map(code => {
+    const active = state.activeLeague === code;
+    return `<button data-league="${code}" class="league-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+      active ? "bg-sky-500 text-white shadow-md shadow-sky-500/20" : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+    }">${code}</button>`;
+  }).join("");
+  c.querySelectorAll(".league-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeLeague = btn.dataset.league;
+      document.getElementById("analysisResultPanel").classList.add("hidden");
+      renderLeaguePills();
+      renderLeagueHeader();
+      renderMatchList();
+    });
+  });
+}
+
+function renderLeagueHeader() {
+  const l = LEAGUES[state.activeLeague];
+  document.getElementById("leagueBadge").textContent = l.code;
+  document.getElementById("leagueFullName").textContent = l.name;
+  document.getElementById("leagueMeta").textContent = `3×20 dk • Ort. Gol: ${(l.avgGoals * 2).toFixed(2)} • Ort. SV%: %${l.avgSv}`;
+}
+
+function renderMatchList() {
+  const list = document.getElementById("matchList");
+  const clvStore = getClv();
+  const filtered = state.matches.filter(m => m.league === state.activeLeague);
+  if (!filtered.length) {
+    list.innerHTML = `<div class="rounded-2xl bg-slate-900/70 border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">Bu ligde şu an maç yok. <strong>"Fikstürü Yenile"</strong> veya <strong>"+ Maç Ekle"</strong> kullanabilirsin.</div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(m => {
+    const tot = m.markets.find(x => x.type === "TOTAL");
+    const clvObj = clvStore[m.id];
+    const hasScore = m.homeScore != null && m.awayScore != null;
+    return `
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span class="font-semibold text-sky-400">${m.time}</span>
+          <div class="flex gap-1.5">
+            ${hasScore ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">CANLI</span>' : ''}
+            ${clvObj ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">CLV ${clvObj.clvPct >= 0 ? '+' : ''}${clvObj.clvPct}%</span>` : ''}
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between text-sm font-bold text-white">
+              <span class="truncate">${m.home.name} <span class="text-[10px] text-slate-400 font-normal">(Ev)</span></span>
+              ${hasScore ? `<strong class="text-emerald-400 ml-2">${m.homeScore}</strong>` : ''}
+            </div>
+            <div class="flex items-center justify-between text-sm font-bold text-slate-200 mt-0.5">
+              <span class="truncate">${m.away.name} <span class="text-[10px] text-slate-400 font-normal">(Dep)</span></span>
+              ${hasScore ? `<strong class="text-emerald-400 ml-2">${m.awayScore}</strong>` : ''}
+            </div>
+          </div>
+          <div class="text-right text-xs shrink-0 pl-2 border-l border-slate-800">
+            <div class="text-slate-400">Barem: <strong class="text-white">${tot ? tot.line : '5.5'}</strong></div>
+            <div class="text-[10px] text-slate-300">Ü: <strong class="text-emerald-400">${tot?.over ? tot.over.toFixed(2) : '-'}</strong> • A: <strong class="text-rose-400">${tot?.under ? tot.under.toFixed(2) : '-'}</strong></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-match-id="${m.id}" class="btn-analyze col-span-2 py-2.5 rounded-xl bg-slate-800 hover:bg-sky-500 text-white font-bold text-xs transition border border-slate-700 hover:border-sky-500">🎯 Tahmin Al</button>
+          <button data-clv-id="${m.id}" class="btn-clv py-2.5 rounded-xl bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 font-bold text-xs border border-emerald-500/30">🔒 CLV</button>
+        </div>
+        <button data-odds-id="${m.id}" class="btn-odds w-full py-1.5 rounded-xl border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">Büro oranlarını gir</button>
+      </div>`;
+  }).join("");
+
+  list.querySelectorAll(".btn-analyze").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const m = state.matches.find(x => x.id === btn.dataset.matchId);
+      if (m) renderAnalysisResult(predictHockeyMatch(m.league, m.home, m.away, m.markets));
+    });
+  });
+  list.querySelectorAll(".btn-clv").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.clvId;
+      const m = state.matches.find(x => x.id === id);
+      const cur = getClv()[id];
+      ACTIVE_CLV_MATCH_ID = id;
+      document.getElementById("clvModalTitle").textContent = m ? `CLV: ${m.home.name} – ${m.away.name}` : "CLV";
+      document.getElementById("clvSide").value = cur?.side || "ml1";
+      document.getElementById("clvOpen").value = cur?.open ?? "";
+      document.getElementById("clvClose").value = cur?.close ?? "";
+      document.getElementById("clvModal").classList.remove("hidden");
+    });
+  });
+  list.querySelectorAll(".btn-odds").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const v = prompt("Sırayla boşlukla: MS1 MS2 ToplamBarem ÜstOranı AltOranı\nÖrnek: 1.85 1.95 5.5 1.90 1.90");
+      if (!v) return;
+      const [h, a, line, ov, un] = v.trim().split(/\s+/).map(num);
+      const m = state.matches.find(x => x.id === btn.dataset.oddsId);
+      if (!m || !(h > 1 && a > 1)) return showToast("Geçerli oran girin.");
+      m.markets = [{ type: "ML", home: h, away: a }];
+      if (line > 0 && ov > 1 && un > 1) m.markets.push({ type: "TOTAL", line, over: ov, under: un });
+      renderMatchList();
+      renderAnalysisResult(predictHockeyMatch(m.league, m.home, m.away, m.markets));
+    });
+  });
+}function renderAnalysisResult(res) {
+  const panel = document.getElementById("analysisResultPanel");
+  panel.classList.remove("hidden");
+
+  document.getElementById("resLeagueTag").textContent = `${res.league.code} POISSON TAHMİNİ`;
+  document.getElementById("resMatchTitle").textContent = `${res.homeName} vs ${res.awayName}`;
+  document.getElementById("resOtBadge").textContent = `OT/SO: %${res.draw60Prob.toFixed(1)}`;
+
+  const isHomeFav = res.homeWinProb >= res.awayWinProb;
+  const favProb = Math.max(res.homeWinProb, res.awayWinProb);
+  document.getElementById("resWinnerPick").textContent = isHomeFav
+    ? `MS 1 (${res.homeName} %${favProb.toFixed(1)})`
+    : `MS 2 (${res.awayName} %${favProb.toFixed(1)})`;
+
+  document.getElementById("resWinBarHome").style.width = `${res.homeWinProb.toFixed(1)}%`;
+  document.getElementById("resWinBarAway").style.width = `${res.awayWinProb.toFixed(1)}%`;
+  document.getElementById("resHomeWinLabel").textContent = `Ev: %${res.homeWinProb.toFixed(0)}`;
+  document.getElementById("resDrawLabel").textContent = `60dk Beraberlik: %${res.draw60Prob.toFixed(0)}`;
+  document.getElementById("resAwayWinLabel").textContent = `Dep: %${res.awayWinProb.toFixed(0)}`;
+
+  const fairH = (100 / Math.max(1, res.homeWinProb)).toFixed(2);
+  const fairA = (100 / Math.max(1, res.awayWinProb)).toFixed(2);
+  document.getElementById("resFairOddsRow").innerHTML = `
+    <span>Adil MS1: <strong class="text-white">${fairH}</strong></span>
+    <span>Barem ${res.line} Üst: <strong class="text-emerald-400">%${res.pOverLine.toFixed(0)}</strong></span>
+    <span>Adil MS2: <strong class="text-white">${fairA}</strong></span>`;
+
+  document.getElementById("resTotalGoals").textContent = res.expTotal.toFixed(2);
+  document.getElementById("resTeamGoals").textContent = `${res.expH.toFixed(1)} - ${res.expA.toFixed(1)}`;
+  document.getElementById("resBttsProb").textContent = `%${res.bttsProb.toFixed(0)}`;
+
+  document.getElementById("resPeriodsGrid").innerHTML = `
+    <div class="rounded-xl bg-slate-800/60 p-2 border border-slate-700/50 text-center">
+      <div class="text-[10px] text-slate-400">1. Periyot 1.5 ÜST</div>
+      <div class="text-sm font-extrabold text-white mt-0.5">%${res.p1POver15.toFixed(0)}</div>
+    </div>
+    <div class="rounded-xl bg-slate-800/60 p-2 border border-slate-700/50 text-center">
+      <div class="text-[10px] text-slate-400">${res.line} ÜST (60dk)</div>
+      <div class="text-sm font-extrabold text-emerald-400 mt-0.5">%${res.pOverLine.toFixed(0)}</div>
+    </div>
+    <div class="rounded-xl bg-slate-800/60 p-2 border border-slate-700/50 text-center">
+      <div class="text-[10px] text-slate-400">${res.line} ALT (60dk)</div>
+      <div class="text-sm font-extrabold text-rose-400 mt-0.5">%${res.pUnderLine.toFixed(0)}</div>
+    </div>`;
+
+  const notesBox = document.getElementById("resNotesBox");
+  const notesList = document.getElementById("resNotesList");
+  if (res.notes.length > 0) {
+    notesBox.classList.remove("hidden");
+    notesList.innerHTML = res.notes.map(n => `<li>• ${n}</li>`).join("");
+  } else {
+    notesBox.classList.add("hidden");
+  }
+
+  const vb = document.getElementById("resValueBets");
+  const bankroll = num(document.getElementById("inBankroll")?.value || "10000");
+  const minEv = num(document.getElementById("inMinEv")?.value || "0.03");
+  const isTrMode = minEv < 0;
+
+  let html = "";
+  let marginHtml = "";
+  if (res.ml) {
+    const mlMargin = ((1 / res.ml.home + 1 / res.ml.away) - 1) * 100;
+    marginHtml += `<span>MS Marjı: <strong class="${mlMargin > 8 ? 'text-rose-400' : 'text-amber-300'}">%${mlMargin.toFixed(1)}</strong></span>`;
+  }
+  if (res.tot) {
+    const totMargin = ((1 / res.tot.over + 1 / res.tot.under) - 1) * 100;
+    marginHtml += `<span>Ü/A Marjı: <strong class="${totMargin > 8 ? 'text-rose-400' : 'text-amber-300'}">%${totMargin.toFixed(1)}</strong></span>`;
+  }
+  if (marginHtml) {
+    html += `<div class="flex items-center justify-between text-[11px] bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-1.5 mb-2 text-slate-300">
+      <span>📊 Büro Kesintisi:</span><div class="flex gap-3">${marginHtml}</div>
+    </div>`;
+  }
+
+  if (res.recs.length > 0) {
+    html += res.recs.map((r, idx) => {
+      const stakeTl = Math.round((bankroll * r.stakePct) / 100);
+      return `
+        <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold text-emerald-400">${r.market} • ${r.pick} <span class="text-white">@ ${r.odds.toFixed(2)}</span></div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Olasılık: %${r.modelProb.toFixed(1)} | EV: <strong>+${r.ev.toFixed(1)}%</strong> | Kelly: %${r.stakePct.toFixed(2)} (${stakeTl} TL)</div>
+          </div>
+          <button data-rec-idx="${idx}" class="btn-save-bet shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-[11px]">+ Ekle</button>
+        </div>`;
+    }).join("");
+  } else if (isTrMode && (res.ml || res.tot)) {
+    const candidates = [];
+    if (res.ml) {
+      const p1 = res.homeWinProb / 100, p2 = res.awayWinProb / 100;
+      candidates.push({ label: `MS 1 (${res.homeName})`, odds: res.ml.home, prob: p1, ev: (p1 * res.ml.home - 1) * 100 });
+      candidates.push({ label: `MS 2 (${res.awayName})`, odds: res.ml.away, prob: p2, ev: (p2 * res.ml.away - 1) * 100 });
+    }
+    if (res.tot) {
+      const po = res.pOverLine / 100, pu = res.pUnderLine / 100;
+      candidates.push({ label: `${res.tot.line} ÜST`, odds: res.tot.over, prob: po, ev: (po * res.tot.over - 1) * 100 });
+      candidates.push({ label: `${res.tot.line} ALT`, odds: res.tot.under, prob: pu, ev: (pu * res.tot.under - 1) * 100 });
+    }
+    candidates.sort((a, b) => b.ev - a.ev);
+    const best = candidates[0];
+    html += `
+      <div class="rounded-xl bg-amber-500/15 border border-amber-500/40 p-3 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-amber-300">🇹🇷 TR Modu • En Mantıklı Seçim</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 text-slate-300">Sabit %1 Kasa</span>
+        </div>
+        <div class="text-xs text-white font-bold">${best.label} <span class="text-amber-300">@ ${best.odds.toFixed(2)}</span></div>
+        <div class="text-[11px] text-slate-300">Olasılık: <b>%${(best.prob * 100).toFixed(1)}</b> • Gerçek EV: <strong class="${best.ev >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${best.ev >= 0 ? '+' : ''}${best.ev.toFixed(1)}%</strong></div>
+      </div>`;
+  } else {
+    html += `<div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-slate-300">
+      Büro oranlarında +%${(Math.max(0, minEv) * 100).toFixed(1)} EV eşiği aşılmadı. Kasa sekmesinden <b>TR Modu (En İyi 1)</b> seçebilir veya maç kartından güncel oran girebilirsin.
+    </div>`;
+  }
+  vb.innerHTML = html;
+
+  vb.querySelectorAll(".btn-save-bet").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const r = res.recs[parseInt(btn.dataset.recIdx, 10)];
+      state.savedBets.unshift({
+        match: `${res.homeName} vs ${res.awayName}`,
+        league: res.league.code,
+        market: r.market, pick: r.pick,
+        odds: r.odds, ev: r.ev, stakePct: r.stakePct
+      });
+      localStorage.setItem(BETS_KEY, JSON.stringify(state.savedBets));
+      showToast("Tahmin Kasa sekmesine eklendi!");
+    });
+  });
+
+  renderSimChart(res.totalDist, res.line);
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderSimChart(dist, line) {
+  document.getElementById("chartLineLabel").textContent = `Barem: ${line}`;
+  const labels = [], vals = [], colors = [];
+  for (let g = 0; g <= 12; g++) {
+    labels.push(`${g} Gol`);
+    vals.push(Number((dist[g] * 100).toFixed(2)));
+    colors.push(g > line ? "rgba(16, 185, 129, 0.78)" : "rgba(14, 165, 233, 0.72)");
+  }
+  const ctx = document.getElementById("simChart").getContext("2d");
+  if (state.simChartInstance) state.simChartInstance.destroy();
+  state.simChartInstance = new Chart(ctx, {
+    type: "bar",
+    data: { labels, datasets: [{ label: "Olasılık (%)", data: vals, backgroundColor: colors, borderRadius: 4 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: "#94a3b8", font: { size: 9 } }, grid: { display: false } },
+        y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.1)" } }
+      }
+    }
+  });
+}
+
+function renderSavedBets() {
+  const el = document.getElementById("savedBetsList");
+  const bankroll = num(document.getElementById("inBankroll").value || "10000");
+  if (!state.savedBets.length) {
+    el.innerHTML = `<p class="text-center py-4 text-slate-500">Henüz kupona eklenmiş tahmin yok.</p>`;
+    return;
+  }
+  el.innerHTML = state.savedBets.map(b => {
+    const stakeTl = Math.round((bankroll * b.stakePct) / 100);
+    return `
+      <div class="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3 flex justify-between items-center">
+        <div>
+          <div class="text-[10px] font-bold text-sky-400">${b.league} • ${b.match}</div>
+          <div class="text-xs font-extrabold text-white mt-0.5">${b.market}: ${b.pick} @ ${b.odds.toFixed(2)}</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs font-extrabold text-emerald-400">${stakeTl} TL</div>
+          <div class="text-[10px] text-slate-400">EV: +${b.ev.toFixed(1)}%</div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+async function fetchJsonWithFallback(url, timeoutMs = 10000) {
+  const candidates = [
+    url,
+    `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`
+  ];
+  for (const target of candidates) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      const res = await fetch(target, { signal: ctrl.signal, cache: "no-store" });
+      clearTimeout(t);
+      if (!res.ok) continue;
+      return await res.json();
+    } catch (e) {}
+  }
+  throw new Error("Tüm kaynaklar başarısız");
+}
+
+let isFetching = false;
+async function fetchLiveScoreboard() {
+  if (isFetching) return;
+  isFetching = true;
+  const l = LEAGUES[state.activeLeague];
+  try {
+    if (!l.espn) {
+      showToast(`${l.code} için The Odds API anahtarı veya + Maç Ekle kullanabilirsin.`);
+      return;
+    }
+    showToast(`${l.code} canlı ve sıradaki maçlar çekiliyor...`);
+    const data = await fetchJsonWithFallback(`https://site.api.espn.com/apis/site/v2/sports/hockey/${l.espn}/scoreboard`);
+    const events = (data.events || []).filter(ev => (ev.status?.type?.state || "") !== "post");
+    state.matches = state.matches.filter(m => m.league !== l.code);
+    const parsed = events.slice(0, 14).map((ev, idx) => {
+      const comp = ev.competitions?.[0];
+      const hC = comp?.competitors?.find(c => c.homeAway === "home");
+      const aC = comp?.competitors?.find(c => c.homeAway === "away");
+      const oddsLine = num(comp?.odds?.[0]?.overUnder) || 5.5;
+      return {
+        id: `hk-${ev.id || idx}`, league: l.code,
+        time: ev.status?.type?.shortDetail || "Yaklaşan Maç",
+        homeScore: hC?.score ?? null, awayScore: aC?.score ?? null,
+        home: { name: hC?.team?.displayName || "Ev Sahibi", gf: l.avgGoals, ga: l.avgGoals, sv: l.avgSv, rest: 2 },
+        away: { name: aC?.team?.displayName || "Deplasman", gf: l.avgGoals, ga: l.avgGoals, sv: l.avgSv, rest: 2 },
+        markets: [{ type: "TOTAL", line: oddsLine, over: null, under: null }]
+      };
+    });
+    state.matches = [...parsed, ...state.matches];
+    renderMatchList();
+    showToast(`${parsed.length} ${l.code} maçı güncellendi.`);
+  } catch (e) {
+    showToast("Fikstür çekilemedi: " + e.message);
+  } finally {
+    isFetching = false;
+  }
+}
+
+async function fetchOddsApi() {
+  const l = LEAGUES[state.activeLeague];
+  const key = document.getElementById("hkKey")?.value.trim();
+  if (!l.oddsKey) return showToast("Bu lig için otomatik oran yok; karttan elle gir.");
+  if (!key) return showToast("The Odds API anahtarını gir.");
+  try {
+    localStorage.setItem("ek_key", key);
+    const r = await fetch(`https://api.the-odds-api.com/v4/sports/${l.oddsKey}/odds/?apiKey=${encodeURIComponent(key)}&regions=eu&markets=h2h,totals`, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const data = await r.json();
+    const list = data.filter(e => e.bookmakers?.length).map(e => {
+      const bm = e.bookmakers[0];
+      const get = (k, n) => bm.markets?.find(x => x.key === k)?.outcomes?.find(o => o.name === n);
+      const h2hH = get("h2h", e.home_team)?.price;
+      const h2hA = get("h2h", e.away_team)?.price;
+      const ov = get("totals", "Over");
+      const un = get("totals", "Under");
+      const markets = [];
+      if (h2hH > 1 && h2hA > 1) markets.push({ type: "ML", home: h2hH, away: h2hA });
+      if (ov && un && ov.price > 1 && un.price > 1) markets.push({ type: "TOTAL", line: ov.point, over: ov.price, under: un.price });
+      return {
+        id: "odhk-" + e.id, league: l.code,
+        time: new Date(e.commence_time).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) + " TSİ",
+        home: { name: e.home_team, gf: l.avgGoals, ga: l.avgGoals, sv: l.avgSv, rest: 2 },
+        away: { name: e.away_team, gf: l.avgGoals, ga: l.avgGoals, sv: l.avgSv, rest: 2 },
+        markets
+      };
+    });
+    state.matches = [...list, ...state.matches.filter(m => m.league !== l.code)];
+    renderMatchList();
+    showToast(`${list.length} maçın gerçek oranı yüklendi.`);
+  } catch (e) {
+    showToast("Oran çekilemedi: " + e.message);
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const simSel = document.getElementById("simLeagueSelect");
+  simSel.innerHTML = Object.keys(LEAGUES).map(c => `<option value="${c}">${c} — ${LEAGUES[c].name}</option>`).join("");
+  simSel.addEventListener("change", () => {
+    const l = LEAGUES[simSel.value];
+    document.getElementById("inHomeGf").value = l.avgGoals;
+    document.getElementById("inHomeGa").value = l.avgGoals;
+    document.getElementById("inAwayGf").value = l.avgGoals;
+    document.getElementById("inAwayGa").value = l.avgGoals;
+    document.getElementById("inHomeSv").value = l.avgSv;
+    document.getElementById("inAwaySv").value = l.avgSv;
+  });
+
+  // The Odds API kutusunu ekle
+  document.getElementById("matchList").insertAdjacentHTML("beforebegin", `
+    <details class="rounded-2xl bg-slate-900 border border-slate-800 p-3 text-xs space-y-2">
+      <summary class="font-bold text-emerald-300 cursor-pointer">Gerçek Büro Oranlarını Çek (The Odds API)</summary>
+      <input id="hkKey" placeholder="The Odds API anahtarı" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-white w-full" />
+      <button id="btnHkOdds" class="w-full py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold">Bu Ligin Oranlarını Çek</button>
+    </details>
+  `);
+  try { document.getElementById("hkKey").value = localStorage.getItem("ek_key") || ""; } catch (e) {}
+  document.getElementById("btnHkOdds").addEventListener("click", fetchOddsApi);
+
+  document.getElementById("btnCloseClvModal").addEventListener("click", () => document.getElementById("clvModal").classList.add("hidden"));
+  document.getElementById("btnSaveClvModal").addEventListener("click", () => {
+    if (!ACTIVE_CLV_MATCH_ID) return;
+    const open = num(document.getElementById("clvOpen").value);
+    const close = num(document.getElementById("clvClose").value);
+    if (!(open > 1 && close > 1)) return showToast("Geçerli oran girin.");
+    const s = getClv();
+    s[ACTIVE_CLV_MATCH_ID] = { side: document.getElementById("clvSide").value, open, close, clvPct: +(((open / close) - 1) * 100).toFixed(2) };
+    localStorage.setItem(CLV_KEY, JSON.stringify(s));
+    document.getElementById("clvModal").classList.add("hidden");
+    renderClvSummary();
+    renderMatchList();
+    showToast("CLV kaydedildi.");
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+  document.getElementById("btnNewCustomMatch").addEventListener("click", () => switchTab("simulator"));
+  document.getElementById("btnFetchLive").addEventListener("click", fetchLiveScoreboard);
+  document.getElementById("btnClearSlip").addEventListener("click", () => { state.savedBets = []; localStorage.removeItem(BETS_KEY); renderSavedBets(); });
+  document.getElementById("inBankroll").addEventListener("input", renderSavedBets);
+
+  let autoTimer = null;
+  document.getElementById("btnAutoRefresh").addEventListener("click", () => {
+    const b = document.getElementById("btnAutoRefresh");
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = "Oto (15sn): Kapalı"; }
+    else { fetchLiveScoreboard(); autoTimer = setInterval(fetchLiveScoreboard, 15000); b.textContent = "Oto (15sn): Açık"; }
+  });
+
+  document.getElementById("btnRunCustomSim").addEventListener("click", () => {
+    const lCode = document.getElementById("simLeagueSelect").value;
+    const home = {
+      name: document.getElementById("inHomeName").value || "Ev Sahibi",
+      gf: num(document.getElementById("inHomeGf").value),
+      ga: num(document.getElementById("inHomeGa").value),
+      sv: num(document.getElementById("inHomeSv").value),
+      rest: num(document.getElementById("inHomeRest").value)
+    };
+    const away = {
+      name: document.getElementById("inAwayName").value || "Deplasman",
+      gf: num(document.getElementById("inAwayGf").value),
+      ga: num(document.getElementById("inAwayGa").value),
+      sv: num(document.getElementById("inAwaySv").value),
+      rest: num(document.getElementById("inAwayRest").value)
+    };
+    const hOdds = num(document.getElementById("inOddsH").value);
+    const aOdds = num(document.getElementById("inOddsA").value);
+    const line = num(document.getElementById("inLineTotal").value);
+    const ov = num(document.getElementById("inOddsOver").value);
+    const un = num(document.getElementById("inOddsUnder").value);
+    const markets = [];
+    if (hOdds > 1 && aOdds > 1) markets.push({ type: "ML", home: hOdds, away: aOdds });
+    if (line > 0 && ov > 1 && un > 1) markets.push({ type: "TOTAL", line, over: ov, under: un });
+
+    state.activeLeague = lCode;
+    renderLeaguePills();
+    renderLeagueHeader();
+    switchTab("matches");
+    renderAnalysisResult(predictHockeyMatch(lCode, home, away, markets));
+  });
+
+  renderLeaguePills();
+  renderLeagueHeader();
+  renderMatchList();
+  renderClvSummary();
+  if (window.lucide?.createIcons) lucide.createIcons();
+  fetchLiveScoreboard();
+});
+</script>
+</body>
+</html>
