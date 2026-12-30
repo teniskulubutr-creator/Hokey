@@ -308,20 +308,20 @@ const BETS_KEY = "rinksci_bets_v1";
 const num = v => Number(String(v ?? "").replace(",", ".")) || 0;
 
 const LEAGUES = {
-  NHL:   { code: "NHL", name: "National Hockey League (ABD/Kanada)", avgGoals: 3.12, avgSv: 90.4, hca: 0.22, otRate: 0.23, oddsKey: "icehockey_nhl", espn: "nhl" },
-  AHL:   { code: "AHL", name: "American Hockey League", avgGoals: 3.05, avgSv: 90.0, hca: 0.20, otRate: 0.22, oddsKey: "icehockey_ahl", espn: null },
-  SHL:   { code: "SHL", name: "Swedish Hockey League (İsveç)", avgGoals: 2.68, avgSv: 91.0, hca: 0.24, otRate: 0.22, oddsKey: "icehockey_sweden_hockey_league", espn: null },
-  LIIGA: { code: "LIIGA", name: "Liiga (Finlandiya)", avgGoals: 2.62, avgSv: 90.8, hca: 0.23, otRate: 0.24, oddsKey: "icehockey_liiga", espn: null },
-  DEL:   { code: "DEL", name: "Deutsche Eishockey Liga (Almanya)", avgGoals: 2.88, avgSv: 90.2, hca: 0.24, otRate: 0.21, oddsKey: null, espn: null },
-  NL:    { code: "NL", name: "National League (İsviçre)", avgGoals: 2.75, avgSv: 90.7, hca: 0.22, otRate: 0.22, oddsKey: null, espn: null },
-  KHL:   { code: "KHL", name: "Kontinental Hockey League", avgGoals: 2.58, avgSv: 91.5, hca: 0.25, otRate: 0.23, oddsKey: null, espn: null }
+  NHL:   { code: "NHL", name: "National Hockey League (ABD/Kanada)", avgGoals: 3.12, avgSv: 90.4, hca: 0.22, otRate: 0.23, oddsKey: "icehockey_nhl", espn: "nhl", apiId: 57 },
+  AHL:   { code: "AHL", name: "American Hockey League", avgGoals: 3.05, avgSv: 90.0, hca: 0.20, otRate: 0.22, oddsKey: "icehockey_ahl", espn: null, apiId: 58 },
+  SHL:   { code: "SHL", name: "Swedish Hockey League (İsveç)", avgGoals: 2.68, avgSv: 91.0, hca: 0.24, otRate: 0.22, oddsKey: "icehockey_sweden_hockey_league", espn: null, apiId: 47 },
+  LIIGA: { code: "LIIGA", name: "Liiga (Finlandiya)", avgGoals: 2.62, avgSv: 90.8, hca: 0.23, otRate: 0.24, oddsKey: "icehockey_liiga", espn: null, apiId: 16 },
+  DEL:   { code: "DEL", name: "Deutsche Eishockey Liga (Almanya)", avgGoals: 2.88, avgSv: 90.2, hca: 0.24, otRate: 0.21, oddsKey: null, espn: null, apiId: 19 },
+  NL:    { code: "NL", name: "National League (İsviçre)", avgGoals: 2.75, avgSv: 90.7, hca: 0.22, otRate: 0.22, oddsKey: null, espn: null, apiId: 51 },
+  KHL:   { code: "KHL", name: "Kontinental Hockey League", avgGoals: 2.58, avgSv: 91.5, hca: 0.25, otRate: 0.23, oddsKey: null, espn: null, apiId: 35 }
 };
 
 let state = {
   activeLeague: "NHL",
   activeTab: "matches",
   matches: [],
-  teamStats: {}, // hockey-stats.json'dan dolan veriler
+  teamStats: {},
   lastAnalysis: null,
   savedBets: loadStore(BETS_KEY, []),
   simChartInstance: null
@@ -361,7 +361,6 @@ function switchTab(tabName) {
   if (tabName === "bankroll") { renderClvSummary(); renderSavedBets(); }
 }
 
-// hockey-stats.json yükleyici
 async function loadTeamStats() {
   try {
     const res = await fetch(`./hockey-stats.json?t=${Date.now()}`, { cache: "no-store" });
@@ -376,9 +375,7 @@ async function loadTeamStats() {
         lbl.textContent = `Veri: ${data.leagues.NHL.teamCount} NHL takımı (${dt})`;
       }
     }
-  } catch (e) {
-    // Sessizce geç, varsayılan lig ortalamaları kullanılır
-  }
+  } catch (e) {}
 }
 
 function getTeamData(leagueCode, teamName) {
@@ -418,11 +415,9 @@ function predictHockeyMatch(leagueCode, home, away, markets = []) {
     notes.push(`Sezonluk istatistikler hockey-stats.json dosyasından alındı (${home.name}: ${home.gf}/${home.ga}, ${away.name}: ${away.gf}/${away.ga}).`);
   }
 
-  // xG hesabı (Attack * Defense / LigOrt + Saha Avantajı)
   let lamH = ((home.gf || l.avgGoals) * (away.ga || l.avgGoals)) / l.avgGoals + l.hca / 2;
   let lamA = ((away.gf || l.avgGoals) * (home.ga || l.avgGoals)) / l.avgGoals - l.hca / 2;
 
-  // Kaleci Kurtarış Yüzdesi (SV%) düzeltmesi
   const hSvDelta = ((home.sv || l.avgSv) - l.avgSv) * 0.12;
   const aSvDelta = ((away.sv || l.avgSv) - l.avgSv) * 0.12;
   lamA -= hSvDelta;
@@ -430,17 +425,15 @@ function predictHockeyMatch(leagueCode, home, away, markets = []) {
   if (Math.abs(hSvDelta) >= 0.12) notes.push(`${home.name} kaleci etkisi: ${hSvDelta > 0 ? '-' : '+'}${Math.abs(hSvDelta).toFixed(2)} xGA`);
   if (Math.abs(aSvDelta) >= 0.12) notes.push(`${away.name} kaleci etkisi: ${aSvDelta > 0 ? '-' : '+'}${Math.abs(aSvDelta).toFixed(2)} xGA`);
 
-  // Back-to-Back (B2B) Yorgunluk
   if (home.rest === 0) { lamH -= 0.18; lamA += 0.16; notes.push(`${home.name}: Back-to-Back (dün maç oynadı) yorgunluğu`); }
   if (away.rest === 0) { lamA -= 0.22; lamH += 0.20; notes.push(`${away.name}: Deplasman Back-to-Back yorgunluğu`); }
 
   lamH = Math.max(1.1, Math.min(5.5, lamH));
   lamA = Math.max(1.0, Math.min(5.2, lamA));
 
-  // 60 dk Poisson matrisi (0..10 gol)
   const MAXG = 10;
   let pH60 = 0, pD60 = 0, pA60 = 0;
-  let pH_m15 = 0, pA_m15 = 0; // Puck Line -1.5 (2+ fark)
+  let pH_m15 = 0, pA_m15 = 0;
   let pBtts = 0;
   const totalDist = Array(MAXG * 2 + 1).fill(0);
 
@@ -463,13 +456,11 @@ function predictHockeyMatch(leagueCode, home, away, markets = []) {
     }
   }
 
-  // Uzatma / Penaltı (OT/SO) paylaşımı
   const otEdge = (lamH - lamA) * 0.04;
   const pHOt = Math.max(0.35, Math.min(0.65, 0.52 + otEdge));
   const pHomeWin = pH60 + pD60 * pHOt;
   const pAwayWin = pA60 + pD60 * (1 - pHOt);
 
-  // Büro Oranları (Power De-Vig + Sharp blending)
   const ml = markets.find(m => m.type === "ML" && m.home > 1 && m.away > 1);
   const tot = markets.find(m => m.type === "TOTAL" && m.line > 0 && m.over > 1 && m.under > 1);
 
@@ -482,7 +473,6 @@ function predictHockeyMatch(leagueCode, home, away, markets = []) {
     finalAWin = 1 - finalHWin;
   }
 
-  // Önerilen Bahisler (+EV & Kelly)
   const recs = [];
   const minEv = num(document.getElementById("inMinEv")?.value || "0.03");
   const addRec = (market, pick, line, odds, prob) => {
@@ -516,7 +506,6 @@ function predictHockeyMatch(leagueCode, home, away, markets = []) {
     addRec("Toplam Gol", `${tot.line} ALT`, "", tot.under, pUnderClean);
   }
 
-  // 1. Periyot Ü/A 1.5 Tahmini
   const lam1P = (lamH + lamA) * 0.305;
   const p1POver15 = 1 - poissonPmf(0, lam1P) - poissonPmf(1, lam1P);
 
@@ -568,7 +557,7 @@ function renderMatchList() {
   const clvStore = getClv();
   const filtered = state.matches.filter(m => m.league === state.activeLeague);
   if (!filtered.length) {
-    list.innerHTML = `<div class="rounded-2xl bg-slate-900/70 border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">Bu ligde şu an maç yok. <strong>"Yenile"</strong> veya <strong>"+ Maç Ekle"</strong> kullanabilirsin.</div>`;
+    list.innerHTML = `<div class="rounded-2xl bg-slate-900/70 border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">Bu ligde şu an maç yok. <strong>"Yenile"</strong>, <strong>API-Hockey</strong> veya <strong>"+ Maç Ekle"</strong> kullanabilirsin.</div>`;
     return;
   }
   list.innerHTML = filtered.map(m => {
@@ -873,7 +862,7 @@ async function fetchLiveScoreboard() {
   const l = LEAGUES[state.activeLeague];
   try {
     if (!l.espn) {
-      showToast(`${l.code} için The Odds API anahtarı veya + Maç Ekle kullanabilirsin.`);
+      showToast(`${l.code} için API-Hockey veya + Maç Ekle kullanabilirsin.`);
       return;
     }
     showToast(`${l.code} canlı ve sıradaki maçlar çekiliyor...`);
@@ -942,6 +931,55 @@ async function fetchOddsApi() {
   }
 }
 
+async function fetchApiHockey() {
+  const l = LEAGUES[state.activeLeague];
+  const key = document.getElementById("apiHkKey")?.value.trim();
+  if (!key) return showToast("API-Hockey / API-Sports anahtarını gir.");
+  if (!l.apiId) return showToast("Bu lig için API-Hockey ID tanımlı değil.");
+  localStorage.setItem("api_sports_hk_key", key);
+
+  const today = new Date().toISOString().slice(0, 10);
+  const cacheKey = `apihk_${l.code}_${today}`;
+  const cached = loadStore(cacheKey, null);
+
+  let games = [];
+  if (cached && Date.now() - cached.ts < 1000 * 60 * 30) {
+    games = cached.games;
+    showToast(`${l.code} önbellekten yüklendi (kota korundu).`);
+  } else {
+    try {
+      showToast(`${l.code} API-Hockey'den çekiliyor...`);
+      const res = await fetch(`https://v1.hockey.api-sports.io/games?league=${l.apiId}&date=${today}`, {
+        headers: { "x-apisports-key": key }
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (data.errors && Object.keys(data.errors).length) {
+        throw new Error(Object.values(data.errors).join(" | "));
+      }
+      games = data.response || [];
+      localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), games }));
+    } catch (e) {
+      return showToast("API-Hockey hatası: " + e.message);
+    }
+  }
+
+  const parsed = games.filter(g => g.status?.short !== "FT").map(g => ({
+    id: `apihk-${g.id}`,
+    league: l.code,
+    time: new Date(g.date).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) + " TSİ",
+    homeScore: g.scores?.home ?? null,
+    awayScore: g.scores?.away ?? null,
+    home: getTeamData(l.code, g.teams.home.name),
+    away: getTeamData(l.code, g.teams.away.name),
+    markets: [{ type: "TOTAL", line: 5.5, over: null, under: null }]
+  }));
+
+  state.matches = [...parsed, ...state.matches.filter(m => m.league !== l.code)];
+  renderMatchList();
+  showToast(`${parsed.length} ${l.code} maçı API-Hockey'den yüklendi.`);
+}
+
 window.addEventListener("DOMContentLoaded", async () => {
   await loadTeamStats();
 
@@ -957,7 +995,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("inAwaySv").value = l.avgSv;
   });
 
-  // The Odds API kutusunu ekle
+  // The Odds API kutusu
   document.getElementById("matchList").insertAdjacentHTML("beforebegin", `
     <details class="rounded-2xl bg-slate-900 border border-slate-800 p-3 text-xs space-y-2">
       <summary class="font-bold text-emerald-300 cursor-pointer">Gerçek Büro Oranlarını Çek (The Odds API)</summary>
@@ -967,6 +1005,17 @@ window.addEventListener("DOMContentLoaded", async () => {
   `);
   try { document.getElementById("hkKey").value = localStorage.getItem("ek_key") || ""; } catch (e) {}
   document.getElementById("btnHkOdds").addEventListener("click", fetchOddsApi);
+
+  // API-Hockey (API-Sports) kutusu
+  document.getElementById("matchList").insertAdjacentHTML("beforebegin", `
+    <details class="rounded-2xl bg-slate-900 border border-slate-800 p-3 text-xs space-y-2">
+      <summary class="font-bold text-sky-300 cursor-pointer">Fikstür &amp; Skor Çek (API-Hockey / API-Sports)</summary>
+      <input id="apiHkKey" placeholder="API-Sports anahtarın" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-white w-full" />
+      <button id="btnApiHkFetch" class="w-full py-2 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold">Bu Ligin Bugünkü Maçlarını Çek</button>
+    </details>
+  `);
+  try { document.getElementById("apiHkKey").value = localStorage.getItem("api_sports_hk_key") || ""; } catch (e) {}
+  document.getElementById("btnApiHkFetch").addEventListener("click", fetchApiHockey);
 
   document.getElementById("btnCopyAnalysis").addEventListener("click", () => {
     const r = state.lastAnalysis;
