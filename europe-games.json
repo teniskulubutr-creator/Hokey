@@ -1,0 +1,36 @@
+{
+  "updatedAt": "2026-12-30T13:04:44.839Z",
+  "date": "2026-12-30",
+  "leagues": {
+    "AHL": {
+      "ok": false,
+      "status": 403,
+      "games": []
+    },
+    "SHL": {
+      "ok": false,
+      "status": 403,
+      "games": []
+    },
+    "LIIGA": {
+      "ok": false,
+      "status": 403,
+      "games": []
+    },
+    "DEL": {
+      "ok": false,
+      "status": 403,
+      "games": []
+    },
+    "NL": {
+      "ok": false,
+      "status": 403,
+      "games": []
+    },
+    "KHL": {
+      "ok": false,
+      "status": 403,
+      "games": []
+    }
+  }
+}
