@@ -938,8 +938,10 @@ async function fetchApiHockey() {
   if (!l.apiId) return showToast("Bu lig için API-Hockey ID tanımlı değil.");
   localStorage.setItem("api_sports_hk_key", key);
 
-  const today = new Date().toISOString().slice(0, 10);
-  const cacheKey = `apihk_${l.code}_${today}`;
+  const d = new Date();
+  const today = d.toISOString().slice(0, 10);
+  const season = d.getUTCMonth() >= 6 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
+  const cacheKey = `apihk_${l.code}_${season}_${today}`;
   const cached = loadStore(cacheKey, null);
 
   let games = [];
@@ -949,7 +951,7 @@ async function fetchApiHockey() {
   } else {
     try {
       showToast(`${l.code} API-Hockey'den çekiliyor...`);
-      const res = await fetch(`https://v1.hockey.api-sports.io/games?league=${l.apiId}&date=${today}`, {
+      const res = await fetch(`https://v1.hockey.api-sports.io/games?league=${l.apiId}&season=${season}&date=${today}`, {
         headers: { "x-apisports-key": key }
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
