@@ -2,7 +2,7 @@ name: Update Europe Hockey Games
 
 on:
   schedule:
-    - cron: "0 6 * * *" # Her gün TSİ 09:00
+    - cron: "0 7 * * *" # Her gün TSİ 10:00 (kredi dostu: günde 1 kez = ~90 kredi/ay)
   workflow_dispatch:
 
 permissions:
@@ -18,9 +18,9 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Fetch EliteProspects Games
+      - name: Fetch Odds API Hockey Games
         env:
-          ELITEPROSPECTS_API_KEY: ${{ secrets.ELITEPROSPECTS_API_KEY }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: node scripts/update-europe-games.mjs
 
       - name: Commit europe-games.json
