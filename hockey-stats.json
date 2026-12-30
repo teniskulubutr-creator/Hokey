@@ -1,0 +1,267 @@
+{
+  "updatedAt": "2026-12-30T08:07:50.157Z",
+  "leagues": {
+    "NHL": {
+      "avgGoals": 3.18,
+      "teamCount": 32,
+      "teams": {
+        "Carolina Hurricanes": {
+          "short": "CAR",
+          "gp": 39,
+          "gf": 4.21,
+          "ga": 2.18,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "New Jersey Devils": {
+          "short": "NJ",
+          "gp": 41,
+          "gf": 3.8,
+          "ga": 2.93,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Ottawa Senators": {
+          "short": "OTT",
+          "gp": 40,
+          "gf": 3.2,
+          "ga": 2.7,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Florida Panthers": {
+          "short": "FLA",
+          "gp": 39,
+          "gf": 3.36,
+          "ga": 2.87,
+          "sv": 90.4,
+          "rest": 2
+        },
+        "Montreal Canadiens": {
+          "short": "MTL",
+          "gp": 41,
+          "gf": 2.93,
+          "ga": 3,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Tampa Bay Lightning": {
+          "short": "TB",
+          "gp": 40,
+          "gf": 3.05,
+          "ga": 3.15,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Buffalo Sabres": {
+          "short": "BUF",
+          "gp": 39,
+          "gf": 3.28,
+          "ga": 3.28,
+          "sv": 90.4,
+          "rest": 2
+        },
+        "New York Islanders": {
+          "short": "NYI",
+          "gp": 39,
+          "gf": 2.92,
+          "ga": 2.87,
+          "sv": 90.4,
+          "rest": 2
+        },
+        "New York Rangers": {
+          "short": "NYR",
+          "gp": 40,
+          "gf": 2.88,
+          "ga": 3.13,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Boston Bruins": {
+          "short": "BOS",
+          "gp": 39,
+          "gf": 3.38,
+          "ga": 3.13,
+          "sv": 90.4,
+          "rest": 2
+        },
+        "Washington Capitals": {
+          "short": "WSH",
+          "gp": 36,
+          "gf": 3.64,
+          "ga": 3.28,
+          "sv": 90.4,
+          "rest": 2
+        },
+        "Columbus Blue Jackets": {
+          "short": "CBJ",
+          "gp": 39,
+          "gf": 2.87,
+          "ga": 3.33,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Philadelphia Flyers": {
+          "short": "PHI",
+          "gp": 41,
+          "gf": 2.68,
+          "ga": 3.15,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Detroit Red Wings": {
+          "short": "DET",
+          "gp": 40,
+          "gf": 2.8,
+          "ga": 3.13,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Pittsburgh Penguins": {
+          "short": "PIT",
+          "gp": 39,
+          "gf": 3.1,
+          "ga": 3.64,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Toronto Maple Leafs": {
+          "short": "TOR",
+          "gp": 41,
+          "gf": 2.8,
+          "ga": 3.37,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Edmonton Oilers": {
+          "short": "EDM",
+          "gp": 41,
+          "gf": 3.59,
+          "ga": 2.73,
+          "sv": 90.4,
+          "rest": 2
+        },
+        "Minnesota Wild": {
+          "short": "MIN",
+          "gp": 41,
+          "gf": 3.44,
+          "ga": 2.76,
+          "sv": 90.4,
+          "rest": 2
+        },
+        "Vegas Golden Knights": {
+          "short": "VGK",
+          "gp": 41,
+          "gf": 3.41,
+          "ga": 3.02,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Colorado Avalanche": {
+          "short": "COL",
+          "gp": 38,
+          "gf": 3.87,
+          "ga": 2.87,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Nashville Predators": {
+          "short": "NSH",
+          "gp": 40,
+          "gf": 3.25,
+          "ga": 2.98,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Dallas Stars": {
+          "short": "DAL",
+          "gp": 38,
+          "gf": 3.08,
+          "ga": 2.76,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Utah Mammoth": {
+          "short": "UTA",
+          "gp": 41,
+          "gf": 3.15,
+          "ga": 3.32,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "St. Louis Blues": {
+          "short": "STL",
+          "gp": 41,
+          "gf": 3.34,
+          "ga": 3.32,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Winnipeg Jets": {
+          "short": "WPG",
+          "gp": 41,
+          "gf": 3.02,
+          "ga": 3.17,
+          "sv": 90.4,
+          "rest": 2
+        },
+        "San Jose Sharks": {
+          "short": "SJ",
+          "gp": 43,
+          "gf": 2.95,
+          "ga": 3.63,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Anaheim Ducks": {
+          "short": "ANA",
+          "gp": 41,
+          "gf": 3.56,
+          "ga": 3.63,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Seattle Kraken": {
+          "short": "SEA",
+          "gp": 37,
+          "gf": 3.38,
+          "ga": 3.62,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Los Angeles Kings": {
+          "short": "LA",
+          "gp": 37,
+          "gf": 3.16,
+          "ga": 3.22,
+          "sv": 90.4,
+          "rest": 2
+        },
+        "Calgary Flames": {
+          "short": "CGY",
+          "gp": 40,
+          "gf": 2.52,
+          "ga": 3.5,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Chicago Blackhawks": {
+          "short": "CHI",
+          "gp": 38,
+          "gf": 2.5,
+          "ga": 3.79,
+          "sv": 90.4,
+          "rest": 0
+        },
+        "Vancouver Canucks": {
+          "short": "VAN",
+          "gp": 41,
+          "gf": 2.56,
+          "ga": 4.15,
+          "sv": 90.4,
+          "rest": 2
+        }
+      }
+    }
+  }
+}
