@@ -308,13 +308,13 @@ const BETS_KEY = "rinksci_bets_v1";
 const num = v => Number(String(v ?? "").replace(",", ".")) || 0;
 
 const LEAGUES = {
-  NHL:   { code: "NHL", name: "National Hockey League (ABD/Kanada)", avgGoals: 3.12, avgSv: 90.4, hca: 0.22, otRate: 0.23, oddsKey: "icehockey_nhl", espn: "nhl", apiId: 57, epSlug: "nhl" },
-  AHL:   { code: "AHL", name: "American Hockey League", avgGoals: 3.05, avgSv: 90.0, hca: 0.20, otRate: 0.22, oddsKey: "icehockey_ahl", espn: null, apiId: 58, epSlug: "ahl" },
-  SHL:   { code: "SHL", name: "Swedish Hockey League (İsveç)", avgGoals: 2.68, avgSv: 91.0, hca: 0.24, otRate: 0.22, oddsKey: "icehockey_sweden_hockey_league", espn: null, apiId: 47, epSlug: "shl" },
-  LIIGA: { code: "LIIGA", name: "Liiga (Finlandiya)", avgGoals: 2.62, avgSv: 90.8, hca: 0.23, otRate: 0.24, oddsKey: "icehockey_liiga", espn: null, apiId: 16, epSlug: "liiga" },
-  DEL:   { code: "DEL", name: "Deutsche Eishockey Liga (Almanya)", avgGoals: 2.88, avgSv: 90.2, hca: 0.24, otRate: 0.21, oddsKey: null, espn: null, apiId: 19, epSlug: "del" },
-  NL:    { code: "NL", name: "National League (İsviçre)", avgGoals: 2.75, avgSv: 90.7, hca: 0.22, otRate: 0.22, oddsKey: null, espn: null, apiId: 51, epSlug: "nl" },
-  KHL:   { code: "KHL", name: "Kontinental Hockey League", avgGoals: 2.58, avgSv: 91.5, hca: 0.25, otRate: 0.23, oddsKey: null, espn: null, apiId: 35, epSlug: "khl" }
+  NHL:   { code: "NHL", name: "National Hockey League (ABD/Kanada)", avgGoals: 3.12, avgSv: 90.4, hca: 0.22, otRate: 0.23, oddsKey: "icehockey_nhl", espn: "nhl" },
+  AHL:   { code: "AHL", name: "American Hockey League", avgGoals: 3.05, avgSv: 90.0, hca: 0.20, otRate: 0.22, oddsKey: "icehockey_ahl", espn: null },
+  SHL:   { code: "SHL", name: "Swedish Hockey League (İsveç)", avgGoals: 2.68, avgSv: 91.0, hca: 0.24, otRate: 0.22, oddsKey: "icehockey_sweden_hockey_league", espn: null },
+  LIIGA: { code: "LIIGA", name: "Liiga (Finlandiya)", avgGoals: 2.62, avgSv: 90.8, hca: 0.23, otRate: 0.24, oddsKey: "icehockey_liiga", espn: null },
+  DEL:   { code: "DEL", name: "Deutsche Eishockey Liga (Almanya)", avgGoals: 2.88, avgSv: 90.2, hca: 0.24, otRate: 0.21, oddsKey: null, espn: null },
+  NL:    { code: "NL", name: "National League (İsviçre)", avgGoals: 2.75, avgSv: 90.7, hca: 0.22, otRate: 0.22, oddsKey: null, espn: null },
+  KHL:   { code: "KHL", name: "Kontinental Hockey League", avgGoals: 2.58, avgSv: 91.5, hca: 0.25, otRate: 0.23, oddsKey: null, espn: null }
 };
 
 let state = {
@@ -322,6 +322,7 @@ let state = {
   activeTab: "matches",
   matches: [],
   teamStats: {},
+  europeGames: null,
   lastAnalysis: null,
   savedBets: loadStore(BETS_KEY, []),
   simChartInstance: null
@@ -541,6 +542,9 @@ function renderLeaguePills() {
       renderLeaguePills();
       renderLeagueHeader();
       renderMatchList();
+      if (state.activeLeague !== "NHL" && !state.matches.some(m => m.league === state.activeLeague)) {
+        fetchEuropeGamesJson(state.activeLeague);
+      }
     });
   });
 }
@@ -557,7 +561,7 @@ function renderMatchList() {
   const clvStore = getClv();
   const filtered = state.matches.filter(m => m.league === state.activeLeague);
   if (!filtered.length) {
-    list.innerHTML = `<div class="rounded-2xl bg-slate-900/70 border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">Bu ligde şu an maç yok. <strong>"Yenile"</strong>, <strong>EliteProspects API</strong> veya <strong>"+ Maç Ekle"</strong> kullanabilirsin.</div>`;
+    list.innerHTML = `<div class="rounded-2xl bg-slate-900/70 border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">Bu ligde şu an maç yok. <strong>"Yenile"</strong>, <strong>europe-games.json</strong> veya <strong>"+ Maç Ekle"</strong> kullanabilirsin.</div>`;
     return;
   }
   list.innerHTML = filtered.map(m => {
@@ -855,53 +859,50 @@ async function fetchJsonWithFallback(url, timeoutMs = 10000) {
   throw new Error("Tüm kaynaklar başarısız");
 }
 
-// 1) NHL Resmi API (api-web.nhle.com) -> Yedek: ESPN
+// 1) NHL Resmi API -> Yedek: ESPN | Avrupa Ligleri -> europe-games.json
 let isFetching = false;
 async function fetchLiveScoreboard() {
   if (isFetching) return;
   isFetching = true;
   const l = LEAGUES[state.activeLeague];
   try {
-    if (l.code === "NHL") {
-      showToast("NHL resmi canlı ve sıradaki maçlar çekiliyor...");
-      try {
-        const today = new Date().toISOString().slice(0, 10);
-        const nhlData = await fetchJsonWithFallback(`https://api-web.nhle.com/v1/score/${today}`);
-        const games = (nhlData.games || []).filter(g => g.gameState !== "OFF" && g.gameState !== "FINAL");
-        if (games.length > 0) {
-          state.matches = state.matches.filter(m => m.league !== "NHL");
-          const parsed = games.slice(0, 16).map(g => {
-            const hName = `${g.homeTeam?.placeName?.default || ""} ${g.homeTeam?.commonName?.default || ""}`.trim();
-            const aName = `${g.awayTeam?.placeName?.default || ""} ${g.awayTeam?.commonName?.default || ""}`.trim();
-            const isLive = g.gameState === "LIVE" || g.gameState === "CRIT";
-            const timeStr = isLive
-              ? `CANLI • P${g.periodDescriptor?.number || 1} ${g.clock?.timeRemaining || ""}`
-              : new Date(g.startTimeUTC).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) + " TSİ";
-            return {
-              id: `nhl-${g.id}`, league: "NHL",
-              time: timeStr,
-              homeScore: isLive ? (g.homeTeam?.score ?? 0) : null,
-              awayScore: isLive ? (g.awayTeam?.score ?? 0) : null,
-              home: getTeamData("NHL", hName),
-              away: getTeamData("NHL", aName),
-              markets: [{ type: "TOTAL", line: 5.5, over: null, under: null }]
-            };
-          });
-          state.matches = [...parsed, ...state.matches];
-          renderMatchList();
-          showToast(`${parsed.length} NHL maçı resmi API'den güncellendi.`);
-          return;
-        }
-      } catch (e) {
-        // ESPN yedeğine geç
-      }
-    }
-
-    if (!l.espn) {
-      showToast(`${l.code} için EliteProspects API veya + Maç Ekle kullanabilirsin.`);
+    if (l.code !== "NHL") {
+      await fetchEuropeGamesJson(l.code);
       return;
     }
-    showToast(`${l.code} ESPN'den çekiliyor...`);
+
+    showToast("NHL resmi canlı ve sıradaki maçlar çekiliyor...");
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const nhlData = await fetchJsonWithFallback(`https://api-web.nhle.com/v1/score/${today}`);
+      const games = (nhlData.games || []).filter(g => g.gameState !== "OFF" && g.gameState !== "FINAL");
+      if (games.length > 0) {
+        state.matches = state.matches.filter(m => m.league !== "NHL");
+        const parsed = games.slice(0, 16).map(g => {
+          const hName = `${g.homeTeam?.placeName?.default || ""} ${g.homeTeam?.commonName?.default || ""}`.trim();
+          const aName = `${g.awayTeam?.placeName?.default || ""} ${g.awayTeam?.commonName?.default || ""}`.trim();
+          const isLive = g.gameState === "LIVE" || g.gameState === "CRIT";
+          const timeStr = isLive
+            ? `CANLI • P${g.periodDescriptor?.number || 1} ${g.clock?.timeRemaining || ""}`
+            : new Date(g.startTimeUTC).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) + " TSİ";
+          return {
+            id: `nhl-${g.id}`, league: "NHL",
+            time: timeStr,
+            homeScore: isLive ? (g.homeTeam?.score ?? 0) : null,
+            awayScore: isLive ? (g.awayTeam?.score ?? 0) : null,
+            home: getTeamData("NHL", hName),
+            away: getTeamData("NHL", aName),
+            markets: [{ type: "TOTAL", line: 5.5, over: null, under: null }]
+          };
+        });
+        state.matches = [...parsed, ...state.matches];
+        renderMatchList();
+        showToast(`${parsed.length} NHL maçı resmi API'den güncellendi.`);
+        return;
+      }
+    } catch (e) {}
+
+    showToast("NHL ESPN'den çekiliyor...");
     const data = await fetchJsonWithFallback(`https://site.api.espn.com/apis/site/v2/sports/hockey/${l.espn}/scoreboard`);
     const events = (data.events || []).filter(ev => (ev.status?.type?.state || "") !== "post");
     state.matches = state.matches.filter(m => m.league !== l.code);
@@ -929,7 +930,43 @@ async function fetchLiveScoreboard() {
   }
 }
 
-// 2) The Odds API
+// 2) GitHub Actions -> europe-games.json (AHL, SHL, Liiga, DEL, NL, KHL)
+async function fetchEuropeGamesJson(leagueCode) {
+  try {
+    showToast(`${leagueCode} maçları europe-games.json'dan yükleniyor...`);
+    const res = await fetch(`./europe-games.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("europe-games.json henüz oluşmamış (HTTP " + res.status + ")");
+    const data = await res.json();
+    state.europeGames = data;
+    const lg = data.leagues?.[leagueCode];
+    if (!lg) {
+      return showToast(`${leagueCode} için europe-games.json kaydı bulunamadı.`);
+    }
+    if (!lg.ok) {
+      return showToast(`${leagueCode} veri hatası: HTTP ${lg.status}`);
+    }
+    const parsed = (lg.games || []).map(g => ({
+      id: g.id,
+      league: leagueCode,
+      time: g.dateTime
+        ? new Date(g.dateTime).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) + " TSİ"
+        : (data.date || "Bugün"),
+      homeScore: g.homeScore ?? null,
+      awayScore: g.awayScore ?? null,
+      home: getTeamData(leagueCode, g.home),
+      away: getTeamData(leagueCode, g.away),
+      markets: [{ type: "TOTAL", line: 5.5, over: null, under: null }]
+    }));
+    state.matches = [...parsed, ...state.matches.filter(m => m.league !== leagueCode)];
+    renderMatchList();
+    const dt = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
+    showToast(`${parsed.length} ${leagueCode} maçı yüklendi ${dt ? '(' + dt + ')' : ''}`);
+  } catch (e) {
+    showToast(e.message);
+  }
+}
+
+// 3) The Odds API
 async function fetchOddsApi() {
   const l = LEAGUES[state.activeLeague];
   const key = document.getElementById("hkKey")?.value.trim();
@@ -966,56 +1003,6 @@ async function fetchOddsApi() {
   }
 }
 
-// 3) EliteProspects API (X-Api-Key başlığı ile)
-async function fetchEliteProspects() {
-  const l = LEAGUES[state.activeLeague];
-  const key = document.getElementById("epKey")?.value.trim();
-  if (!key) return showToast("EliteProspects API anahtarını gir.");
-  localStorage.setItem("ep_api_key", key);
-
-  const today = new Date().toISOString().slice(0, 10);
-  const cacheKey = `ep_${l.code}_${today}`;
-  const cached = loadStore(cacheKey, null);
-
-  let games = [];
-  if (cached && Date.now() - cached.ts < 1000 * 60 * 30) {
-    games = cached.games;
-    showToast(`${l.code} önbellekten yüklendi (kota korundu).`);
-  } else {
-    try {
-      showToast(`${l.code} EliteProspects'ten çekiliyor...`);
-      const url = `https://api.eliteprospects.com/v1/games?league=${encodeURIComponent(l.epSlug)}&date=${today}&limit=25`;
-      const res = await fetch(url, {
-        cache: "no-store",
-        headers: { "X-Api-Key": key }
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = await res.json();
-      games = data.data || [];
-      localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), games }));
-    } catch (e) {
-      return showToast("EliteProspects hatası: " + e.message);
-    }
-  }
-
-  const parsed = games.map(g => ({
-    id: `ep-${g.id}`,
-    league: l.code,
-    time: g.dateTime
-      ? new Date(g.dateTime).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) + " TSİ"
-      : today,
-    homeScore: g.homeTeamScore ?? null,
-    awayScore: g.visitingTeamScore ?? null,
-    home: getTeamData(l.code, g.homeTeam?.name || "Ev Sahibi"),
-    away: getTeamData(l.code, g.visitingTeam?.name || "Deplasman"),
-    markets: [{ type: "TOTAL", line: 5.5, over: null, under: null }]
-  }));
-
-  state.matches = [...parsed, ...state.matches.filter(m => m.league !== l.code)];
-  renderMatchList();
-  showToast(`${parsed.length} ${l.code} maçı EliteProspects'ten yüklendi.`);
-}
-
 window.addEventListener("DOMContentLoaded", async () => {
   await loadTeamStats();
 
@@ -1042,16 +1029,21 @@ window.addEventListener("DOMContentLoaded", async () => {
   try { document.getElementById("hkKey").value = localStorage.getItem("ek_key") || ""; } catch (e) {}
   document.getElementById("btnHkOdds").addEventListener("click", fetchOddsApi);
 
-  // EliteProspects API kutusu
+  // GitHub Actions europe-games.json kutusu
   document.getElementById("matchList").insertAdjacentHTML("beforebegin", `
     <details class="rounded-2xl bg-slate-900 border border-slate-800 p-3 text-xs space-y-2">
-      <summary class="font-bold text-sky-300 cursor-pointer">Fikstür &amp; Skor Çek (EliteProspects API)</summary>
-      <input id="epKey" placeholder="EliteProspects API anahtarın" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-white w-full" />
-      <button id="btnEpFetch" class="w-full py-2 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold">Bu Ligin Bugünkü Maçlarını Çek</button>
+      <summary class="font-bold text-sky-300 cursor-pointer">Avrupa Ligleri Fikstürü (europe-games.json)</summary>
+      <p class="text-[11px] text-slate-400">GitHub Actions üzerinden otomatik güncellenen AHL, SHL, Liiga, DEL, NL ve KHL maçlarını çeker.</p>
+      <button id="btnEuFetch" class="w-full py-2 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold">Bu Ligin Bugünkü Maçlarını Yükle</button>
     </details>
   `);
-  try { document.getElementById("epKey").value = localStorage.getItem("ep_api_key") || ""; } catch (e) {}
-  document.getElementById("btnEpFetch").addEventListener("click", fetchEliteProspects);
+  document.getElementById("btnEuFetch").addEventListener("click", () => {
+    if (state.activeLeague === "NHL") {
+      showToast("NHL için üstteki Yenile butonunu kullan.");
+    } else {
+      fetchEuropeGamesJson(state.activeLeague);
+    }
+  });
 
   document.getElementById("btnCopyAnalysis").addEventListener("click", () => {
     const r = state.lastAnalysis;
