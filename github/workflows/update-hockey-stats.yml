@@ -2,7 +2,7 @@ name: Update Hockey Stats
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "15 6 * * *" # Her gün UTC 06:15 (TSİ 09:15)
   workflow_dispatch:
 
 permissions:
@@ -12,18 +12,25 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Depoyu çek
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Fetch hockey stats and odds
-        env:
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+
+      - name: NHL istatistiklerini güncelle
         run: node scripts/update-hockey-stats.mjs
-      - name: Commit stats.json
+
+      - name: Değişiklikleri kaydet ve pushla
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add stats.json
-          git diff --cached --quiet || git commit -m "chore: update hockey stats.json"
-          git push
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hockey-stats.json
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
+          else
+            git commit -m "chore: update hockey-stats.json"
+            git push
+          fi
