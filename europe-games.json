@@ -1,33 +1,11 @@
 {
-  "updatedAt": "2027-01-01T08:08:03.927Z",
+  "updatedAt": "2027-01-01T22:43:42.847Z",
   "date": "2027-01-01",
   "leagues": {
     "AHL": {
       "ok": true,
       "status": 200,
       "games": [
-        {
-          "id": "od-aa1a39750791476276d57f6cd5288932",
-          "league": "AHL",
-          "dateTime": "2027-01-01T19:00:00Z",
-          "home": "Toronto Marlies",
-          "away": "Charlotte Checkers",
-          "homeScore": null,
-          "awayScore": null,
-          "markets": [
-            {
-              "type": "ML",
-              "home": 1.68,
-              "away": 2.2
-            },
-            {
-              "type": "TOTAL",
-              "line": 5.5,
-              "over": 1.92,
-              "under": 1.83
-            }
-          ]
-        },
         {
           "id": "od-b6b299207c964acd13c08dbdb6c0e422",
           "league": "AHL",
@@ -45,7 +23,7 @@
             {
               "type": "TOTAL",
               "line": 5.5,
-              "over": 1.81,
+              "over": 1.82,
               "under": 1.93
             }
           ]
@@ -61,14 +39,14 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.7,
-              "away": 2.17
+              "home": 1.61,
+              "away": 2.33
             },
             {
               "type": "TOTAL",
               "line": 5.5,
-              "over": 1.86,
-              "under": 1.88
+              "over": 1.83,
+              "under": 1.91
             }
           ]
         },
@@ -95,6 +73,28 @@
           ]
         },
         {
+          "id": "od-a38405c3502eb95e5ae7d44af7dd52a0",
+          "league": "AHL",
+          "dateTime": "2027-01-02T21:00:00Z",
+          "home": "Toronto Marlies",
+          "away": "Charlotte Checkers",
+          "homeScore": null,
+          "awayScore": null,
+          "markets": [
+            {
+              "type": "ML",
+              "home": 2.43,
+              "away": 2.32
+            },
+            {
+              "type": "TOTAL",
+              "line": 5.5,
+              "over": 1.87,
+              "under": 1.83
+            }
+          ]
+        },
+        {
           "id": "od-4f36c7e8dba303f0fb0de9f56de5d149",
           "league": "AHL",
           "dateTime": "2027-01-02T21:00:00Z",
@@ -105,14 +105,30 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.93,
-              "away": 1.88
+              "home": 1.99,
+              "away": 1.83
             },
             {
               "type": "TOTAL",
               "line": 5.5,
               "over": 1.68,
               "under": 2.1
+            }
+          ]
+        },
+        {
+          "id": "od-1493016b32927cef8f9c762d28009b3e",
+          "league": "AHL",
+          "dateTime": "2027-01-02T22:00:00Z",
+          "home": "Syracuse Crunch",
+          "away": "Lehigh Valley Phantoms",
+          "homeScore": null,
+          "awayScore": null,
+          "markets": [
+            {
+              "type": "ML",
+              "home": 1.98,
+              "away": 2.75
             }
           ]
         },
@@ -127,8 +143,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.85,
-              "away": 1.97
+              "home": 2.05,
+              "away": 1.78
             },
             {
               "type": "TOTAL",
@@ -171,8 +187,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.91,
-              "away": 1.91
+              "home": 2.21,
+              "away": 1.68
             },
             {
               "type": "TOTAL",
@@ -370,7 +386,7 @@
             {
               "type": "ML",
               "home": 1.45,
-              "away": 3.85
+              "away": 4.2
             }
           ]
         },
@@ -471,8 +487,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.85,
-              "away": 1.93
+              "home": 1.93,
+              "away": 1.85
             }
           ]
         },
@@ -487,14 +503,14 @@
           "markets": [
             {
               "type": "ML",
-              "home": 2.25,
-              "away": 2.85
+              "home": 2.3,
+              "away": 2.8
             },
             {
               "type": "TOTAL",
               "line": 4.5,
-              "over": 1.72,
-              "under": 2.02
+              "over": 1.75,
+              "under": 2.08
             }
           ]
         },
@@ -525,14 +541,14 @@
           "markets": [
             {
               "type": "ML",
-              "home": 2.4,
+              "home": 2.45,
               "away": 2.55
             },
             {
               "type": "TOTAL",
               "line": 5.5,
-              "over": 2,
-              "under": 1.72
+              "over": 2.08,
+              "under": 1.75
             }
           ]
         },
@@ -553,8 +569,8 @@
             {
               "type": "TOTAL",
               "line": 5.5,
-              "over": 2.02,
-              "under": 1.7
+              "over": 2.1,
+              "under": 1.75
             }
           ]
         },
@@ -585,14 +601,14 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.7,
-              "away": 4.2
+              "home": 1.67,
+              "away": 4.4
             },
             {
               "type": "TOTAL",
               "line": 5.5,
-              "over": 1.83,
-              "under": 1.88
+              "over": 1.85,
+              "under": 1.95
             }
           ]
         },
@@ -607,14 +623,14 @@
           "markets": [
             {
               "type": "ML",
-              "home": 2.05,
-              "away": 3.15
+              "home": 2.08,
+              "away": 3.2
             },
             {
               "type": "TOTAL",
               "line": 4.5,
-              "over": 1.67,
-              "under": 2.08
+              "over": 1.72,
+              "under": 2.15
             }
           ]
         }
