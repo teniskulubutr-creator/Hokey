@@ -1,159 +1,11 @@
 {
-  "updatedAt": "2026-12-31T08:04:54.186Z",
-  "date": "2026-12-31",
+  "updatedAt": "2027-01-01T08:08:03.927Z",
+  "date": "2027-01-01",
   "leagues": {
     "AHL": {
       "ok": true,
       "status": 200,
       "games": [
-        {
-          "id": "od-80ffbc5a48bd6ec1d533fadea17d7c69",
-          "league": "AHL",
-          "dateTime": "2026-12-31T21:00:00Z",
-          "home": "Manitoba Moose",
-          "away": "Abbotsford Canucks",
-          "homeScore": null,
-          "awayScore": null,
-          "markets": [
-            {
-              "type": "ML",
-              "home": 1.78,
-              "away": 2.06
-            },
-            {
-              "type": "TOTAL",
-              "line": 5.5,
-              "over": 1.84,
-              "under": 1.9
-            }
-          ]
-        },
-        {
-          "id": "od-f9489f061f73be9d1039504a3ceb8430",
-          "league": "AHL",
-          "dateTime": "2026-12-31T22:00:00Z",
-          "home": "Rockford IceHogs",
-          "away": "Chicago Wolves",
-          "homeScore": null,
-          "awayScore": null,
-          "markets": [
-            {
-              "type": "ML",
-              "home": 2.75,
-              "away": 2.17
-            },
-            {
-              "type": "TOTAL",
-              "line": 5.5,
-              "over": 1.76,
-              "under": 1.94
-            }
-          ]
-        },
-        {
-          "id": "od-8efcd8e34e3d4f35b9d6b2cf2fa9dffa",
-          "league": "AHL",
-          "dateTime": "2026-12-31T23:00:00Z",
-          "home": "Tucson Roadrunners",
-          "away": "Colorado Eagles",
-          "homeScore": null,
-          "awayScore": null,
-          "markets": [
-            {
-              "type": "ML",
-              "home": 1.61,
-              "away": 2.33
-            },
-            {
-              "type": "TOTAL",
-              "line": 5.5,
-              "over": 1.83,
-              "under": 1.91
-            }
-          ]
-        },
-        {
-          "id": "od-3701f72a21214862887b9910e3ca3ea1",
-          "league": "AHL",
-          "dateTime": "2026-12-31T23:00:00Z",
-          "home": "Grand Rapids Griffins",
-          "away": "Milwaukee Admirals",
-          "homeScore": null,
-          "awayScore": null,
-          "markets": [
-            {
-              "type": "ML",
-              "home": 2.35,
-              "away": 2.45
-            },
-            {
-              "type": "TOTAL",
-              "line": 5.5,
-              "over": 1.93,
-              "under": 1.77
-            }
-          ]
-        },
-        {
-          "id": "od-cc43d71a6965a4cf672236d636816757",
-          "league": "AHL",
-          "dateTime": "2027-01-01T00:00:00Z",
-          "home": "Iowa Wild",
-          "away": "Texas Stars",
-          "homeScore": null,
-          "awayScore": null,
-          "markets": [
-            {
-              "type": "ML",
-              "home": 1.72,
-              "away": 2.14
-            },
-            {
-              "type": "TOTAL",
-              "line": 5.5,
-              "over": 2.03,
-              "under": 1.73
-            }
-          ]
-        },
-        {
-          "id": "od-af5270c37caab6822f096b9740b117c2",
-          "league": "AHL",
-          "dateTime": "2027-01-01T01:00:00Z",
-          "home": "Coachella Valley Firebirds",
-          "away": "San Diego Gulls",
-          "homeScore": null,
-          "awayScore": null,
-          "markets": [
-            {
-              "type": "ML",
-              "home": 2.1,
-              "away": 2.35
-            }
-          ]
-        },
-        {
-          "id": "od-8a624b9a3e4cd8cfa73e69402fd2ae06",
-          "league": "AHL",
-          "dateTime": "2027-01-01T01:00:00Z",
-          "home": "Ontario Reign",
-          "away": "San Jose Barracuda",
-          "homeScore": null,
-          "awayScore": null,
-          "markets": [
-            {
-              "type": "ML",
-              "home": 2.35,
-              "away": 2.43
-            },
-            {
-              "type": "TOTAL",
-              "line": 5.5,
-              "over": 1.75,
-              "under": 1.95
-            }
-          ]
-        },
         {
           "id": "od-aa1a39750791476276d57f6cd5288932",
           "league": "AHL",
@@ -165,14 +17,36 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.56,
-              "away": 2.45
+              "home": 1.68,
+              "away": 2.2
             },
             {
               "type": "TOTAL",
               "line": 5.5,
               "over": 1.92,
               "under": 1.83
+            }
+          ]
+        },
+        {
+          "id": "od-b6b299207c964acd13c08dbdb6c0e422",
+          "league": "AHL",
+          "dateTime": "2027-01-02T00:00:00Z",
+          "home": "Manitoba Moose",
+          "away": "Calgary Wranglers",
+          "homeScore": null,
+          "awayScore": null,
+          "markets": [
+            {
+              "type": "ML",
+              "home": 2.33,
+              "away": 1.61
+            },
+            {
+              "type": "TOTAL",
+              "line": 5.5,
+              "over": 1.81,
+              "under": 1.93
             }
           ]
         },
@@ -187,14 +61,14 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.76,
-              "away": 2.09
+              "home": 1.7,
+              "away": 2.17
             },
             {
               "type": "TOTAL",
               "line": 5.5,
-              "over": 1.87,
-              "under": 1.87
+              "over": 1.86,
+              "under": 1.88
             }
           ]
         },
@@ -209,14 +83,36 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.65,
-              "away": 2.25
+              "home": 1.59,
+              "away": 2.38
             },
             {
               "type": "TOTAL",
               "line": 5.5,
               "over": 1.93,
-              "under": 1.81
+              "under": 1.82
+            }
+          ]
+        },
+        {
+          "id": "od-4f36c7e8dba303f0fb0de9f56de5d149",
+          "league": "AHL",
+          "dateTime": "2027-01-02T21:00:00Z",
+          "home": "San Jose Barracuda",
+          "away": "Colorado Eagles",
+          "homeScore": null,
+          "awayScore": null,
+          "markets": [
+            {
+              "type": "ML",
+              "home": 1.93,
+              "away": 1.88
+            },
+            {
+              "type": "TOTAL",
+              "line": 5.5,
+              "over": 1.68,
+              "under": 2.1
             }
           ]
         },
@@ -307,6 +203,138 @@
               "under": 1.86
             }
           ]
+        },
+        {
+          "id": "od-923daebbf8dc87cddd34947c2b1926cc",
+          "league": "AHL",
+          "dateTime": "2027-01-03T00:00:00Z",
+          "home": "Milwaukee Admirals",
+          "away": "Grand Rapids Griffins",
+          "homeScore": null,
+          "awayScore": null,
+          "markets": [
+            {
+              "type": "ML",
+              "home": 1.85,
+              "away": 1.97
+            },
+            {
+              "type": "TOTAL",
+              "line": 5.5,
+              "over": 1.93,
+              "under": 1.81
+            }
+          ]
+        },
+        {
+          "id": "od-c4611483dee52ea8b5d5cde5b3647cb4",
+          "league": "AHL",
+          "dateTime": "2027-01-03T01:00:00Z",
+          "home": "Chicago Wolves",
+          "away": "Iowa Wild",
+          "homeScore": null,
+          "awayScore": null,
+          "markets": [
+            {
+              "type": "ML",
+              "home": 1.89,
+              "away": 1.93
+            },
+            {
+              "type": "TOTAL",
+              "line": 5.5,
+              "over": 2,
+              "under": 1.75
+            }
+          ]
+        },
+        {
+          "id": "od-8412c750d600321b6afd58086db87b91",
+          "league": "AHL",
+          "dateTime": "2027-01-03T01:00:00Z",
+          "home": "Texas Stars",
+          "away": "Rockford IceHogs",
+          "homeScore": null,
+          "awayScore": null,
+          "markets": [
+            {
+              "type": "ML",
+              "home": 1.98,
+              "away": 1.84
+            },
+            {
+              "type": "TOTAL",
+              "line": 5.5,
+              "over": 1.88,
+              "under": 1.85
+            }
+          ]
+        },
+        {
+          "id": "od-5b06384f7ab37886be2970a1cc69f81a",
+          "league": "AHL",
+          "dateTime": "2027-01-03T02:00:00Z",
+          "home": "Abbotsford Canucks",
+          "away": "Henderson Silver Knights",
+          "homeScore": null,
+          "awayScore": null,
+          "markets": [
+            {
+              "type": "ML",
+              "home": 2.27,
+              "away": 1.65
+            },
+            {
+              "type": "TOTAL",
+              "line": 5.5,
+              "over": 1.97,
+              "under": 1.78
+            }
+          ]
+        },
+        {
+          "id": "od-26d3e15b9474ae26194006f5c37a5ac4",
+          "league": "AHL",
+          "dateTime": "2027-01-03T02:00:00Z",
+          "home": "San Diego Gulls",
+          "away": "Tucson Roadrunners",
+          "homeScore": null,
+          "awayScore": null,
+          "markets": [
+            {
+              "type": "ML",
+              "home": 2.25,
+              "away": 1.65
+            },
+            {
+              "type": "TOTAL",
+              "line": 5.5,
+              "over": 1.84,
+              "under": 1.9
+            }
+          ]
+        },
+        {
+          "id": "od-8fe5a553c7464113e94b6a28c3dca001",
+          "league": "AHL",
+          "dateTime": "2027-01-03T03:10:00Z",
+          "home": "Bakersfield Condors",
+          "away": "Ontario Reign",
+          "homeScore": null,
+          "awayScore": null,
+          "markets": [
+            {
+              "type": "ML",
+              "home": 2.34,
+              "away": 1.61
+            },
+            {
+              "type": "TOTAL",
+              "line": 5.5,
+              "over": 1.86,
+              "under": 1.88
+            }
+          ]
         }
       ]
     },
@@ -341,8 +369,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.47,
-              "away": 3.75
+              "home": 1.45,
+              "away": 3.85
             }
           ]
         },
@@ -389,7 +417,7 @@
           "markets": [
             {
               "type": "ML",
-              "home": 3,
+              "home": 2.95,
               "away": 1.7
             }
           ]
@@ -421,8 +449,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.52,
-              "away": 3.6
+              "home": 1.5,
+              "away": 3.5
             }
           ]
         }
@@ -443,8 +471,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.82,
-              "away": 1.97
+              "home": 1.85,
+              "away": 1.93
             }
           ]
         },
@@ -459,13 +487,13 @@
           "markets": [
             {
               "type": "ML",
-              "home": 2.15,
-              "away": 2.95
+              "home": 2.25,
+              "away": 2.85
             },
             {
               "type": "TOTAL",
               "line": 4.5,
-              "over": 1.7,
+              "over": 1.72,
               "under": 2.02
             }
           ]
@@ -481,8 +509,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.5,
-              "away": 2.55
+              "home": 1.41,
+              "away": 2.82
             }
           ]
         },
@@ -497,8 +525,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 2.3,
-              "away": 2.65
+              "home": 2.4,
+              "away": 2.55
             },
             {
               "type": "TOTAL",
@@ -519,8 +547,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 2,
-              "away": 3.2
+              "home": 1.98,
+              "away": 3.25
             },
             {
               "type": "TOTAL",
@@ -557,14 +585,14 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.67,
-              "away": 4.15
+              "home": 1.7,
+              "away": 4.2
             },
             {
               "type": "TOTAL",
               "line": 5.5,
-              "over": 1.85,
-              "under": 1.85
+              "over": 1.83,
+              "under": 1.88
             }
           ]
         },
@@ -579,14 +607,14 @@
           "markets": [
             {
               "type": "ML",
-              "home": 2.12,
-              "away": 3.1
+              "home": 2.05,
+              "away": 3.15
             },
             {
               "type": "TOTAL",
               "line": 4.5,
-              "over": 1.65,
-              "under": 2.1
+              "over": 1.67,
+              "under": 2.08
             }
           ]
         }
