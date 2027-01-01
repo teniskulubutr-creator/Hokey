@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0b1120" />
-  <title>RinkSci AI — Buz Hokeyi Tahmin Botu</title>
+  <title>RinkSci AI — Buz Hokeyi Tahmin &amp; Arbitraj Botu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -38,7 +38,7 @@
         </div>
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white leading-none">RinkSci AI</h1>
-          <p class="text-[11px] text-slate-400 mt-0.5" id="statsSyncLabel">Buz Hokeyi Poisson &amp; Sharp Motor</p>
+          <p class="text-[11px] text-slate-400 mt-0.5" id="statsSyncLabel">Buz Hokeyi Poisson, Sharp &amp; Arbitraj</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -147,13 +147,11 @@
             </div>
           </div>
 
-          <!-- 60 dk 1X2 & Puck Line -->
           <div>
             <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">60 dk 1X2 &amp; Puck Line (Handikap)</h4>
             <div id="resMarketsGrid" class="grid grid-cols-3 gap-2"></div>
           </div>
 
-          <!-- Periyot & Gol Baremi -->
           <div>
             <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Periyot &amp; Gol Baremi Olasılıkları</h4>
             <div id="resPeriodsGrid" class="grid grid-cols-3 gap-2"></div>
@@ -263,7 +261,97 @@
       </div>
     </section>
 
-    <!-- SEKME 3: KASA & TR MODU -->
+    <!-- SEKME 3: ARBİTRAJ & İDDAA ORANI -->
+    <section id="tab-arbitrage" class="hidden space-y-4">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">Arbitraj (Surebet) &amp; İddaa Oranı</h2>
+            <p class="text-xs text-slate-400">2 yönlü (OT/SO, Ü/A) veya 3 yönlü (60dk 1X2) kâr &amp; kasa dağılımı</p>
+          </div>
+          <i data-lucide="scale" class="w-5 h-5 text-amber-400"></i>
+        </div>
+
+        <!-- Otomatik Tarayıcı -->
+        <div class="rounded-xl bg-slate-800/60 border border-slate-700/60 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-400">📡 Yüklü Maçlardan Otomatik Arbitraj Tara</span>
+            <button id="btnScanArb" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold">Tara</button>
+          </div>
+          <div id="arbScanResult" class="text-[11px] text-slate-400">Oranı yüklü maçları taramak için "Tara" butonuna bas.</div>
+        </div>
+
+        <!-- Mod Seçici -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-800/60 p-1 rounded-xl border border-slate-700/60">
+          <button id="arbMode2Btn" class="py-2 rounded-lg text-xs font-bold bg-sky-500 text-white">2 Yönlü (MS / Ü-A)</button>
+          <button id="arbMode3Btn" class="py-2 rounded-lg text-xs font-bold text-slate-300">3 Yönlü (60dk 1X2)</button>
+        </div>
+
+        <!-- Kasa Tutarı -->
+        <div>
+          <label class="text-[11px] text-slate-400">Toplam Arbitraj Yatırımı (TL)</label>
+          <input id="arbStake" type="number" value="1000" step="100" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white" />
+        </div>
+
+        <!-- 2 Yönlü Giriş -->
+        <div id="arbInputs2" class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl bg-slate-800/50 p-2.5 border border-slate-700/50">
+            <label class="text-[10px] font-bold text-sky-400">Seçim 1 (İddaa / Büro A)</label>
+            <input id="arbO1" type="number" step="0.01" value="2.10" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm font-bold text-white" />
+          </div>
+          <div class="rounded-xl bg-slate-800/50 p-2.5 border border-slate-700/50">
+            <label class="text-[10px] font-bold text-rose-400">Seçim 2 (Yabancı Büro B)</label>
+            <input id="arbO2" type="number" step="0.01" value="2.05" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm font-bold text-white" />
+          </div>
+        </div>
+
+        <!-- 3 Yönlü Giriş -->
+        <div id="arbInputs3" class="hidden grid grid-cols-3 gap-2">
+          <div class="rounded-xl bg-slate-800/50 p-2 border border-slate-700/50">
+            <label class="text-[10px] font-bold text-sky-400">MS 1</label>
+            <input id="arb3O1" type="number" step="0.01" value="2.40" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm font-bold text-white" />
+          </div>
+          <div class="rounded-xl bg-slate-800/50 p-2 border border-slate-700/50">
+            <label class="text-[10px] font-bold text-amber-400">Ber. (X)</label>
+            <input id="arb3OX" type="number" step="0.01" value="4.10" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm font-bold text-white" />
+          </div>
+          <div class="rounded-xl bg-slate-800/50 p-2 border border-slate-700/50">
+            <label class="text-[10px] font-bold text-rose-400">MS 2</label>
+            <input id="arb3O2" type="number" step="0.01" value="2.65" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm font-bold text-white" />
+          </div>
+        </div>
+
+        <button id="btnCalcArb" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 font-extrabold text-sm text-slate-950">
+          Arbitrajı Hesapla
+        </button>
+
+        <div id="arbResultBox" class="hidden rounded-xl border p-3.5 space-y-2 text-xs"></div>
+      </div>
+
+      <!-- İddaa Oranı vs Sharp/Model Kıyaslama -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">🇹🇷 İddaa Oranı &amp; Değer (EV) Kontrolü</h3>
+          <p class="text-xs text-slate-400">İddaa oranını yabancı büro / adil oranla kıyasla</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] text-slate-400">İddaa Oranı</label>
+            <input id="iddaaOdd" type="number" step="0.01" value="1.85" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-amber-300" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400">Adil / Sharp Oran (De-Vig)</label>
+            <input id="sharpOdd" type="number" step="0.01" value="1.78" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-emerald-400" />
+          </div>
+        </div>
+        <button id="btnCalcIddaa" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white">
+          İddaa Değerini Kontrol Et
+        </button>
+        <div id="iddaaResultBox" class="hidden rounded-xl bg-slate-800/70 border border-slate-700 p-3 text-xs space-y-1"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 4: KASA & TR MODU -->
     <section id="tab-bankroll" class="hidden space-y-4">
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
         <div class="flex items-center justify-between">
@@ -292,11 +380,12 @@
 
   </main>
 
-  <!-- Alt Navigasyon -->
+  <!-- Alt Navigasyon (4 Sekme) -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 safe-bottom">
-    <div class="max-w-xl mx-auto grid grid-cols-3 h-16">
+    <div class="max-w-xl mx-auto grid grid-cols-4 h-16">
       <button data-tab="matches" class="nav-btn flex flex-col items-center justify-center gap-1 text-sky-400 font-bold"><i data-lucide="trophy" class="w-5 h-5"></i><span class="text-[10px]">Maçlar</span></button>
       <button data-tab="simulator" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium"><i data-lucide="sliders" class="w-5 h-5"></i><span class="text-[10px]">Özel Maç</span></button>
+      <button data-tab="arbitrage" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium"><i data-lucide="scale" class="w-5 h-5"></i><span class="text-[10px]">Arbitraj</span></button>
       <button data-tab="bankroll" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium"><i data-lucide="wallet" class="w-5 h-5"></i><span class="text-[10px]">Kasa</span></button>
     </div>
   </nav>
@@ -325,7 +414,8 @@ let state = {
   europeGames: null,
   lastAnalysis: null,
   savedBets: loadStore(BETS_KEY, []),
-  simChartInstance: null
+  simChartInstance: null,
+  arbMode: 2
 };
 let ACTIVE_CLV_MATCH_ID = null;
 
@@ -350,7 +440,7 @@ function showToast(msg) {
 
 function switchTab(tabName) {
   state.activeTab = tabName;
-  ["matches", "simulator", "bankroll"].forEach(t => {
+  ["matches", "simulator", "arbitrage", "bankroll"].forEach(t => {
     document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
   });
   document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -360,6 +450,7 @@ function switchTab(tabName) {
     btn.classList.toggle("text-slate-400", !active);
   });
   if (tabName === "bankroll") { renderClvSummary(); renderSavedBets(); }
+  if (tabName === "arbitrage") { calcArbitrage(); }
 }
 
 async function loadTeamStats() {
@@ -565,7 +656,9 @@ function renderMatchList() {
     return;
   }
   list.innerHTML = filtered.map(m => {
-    const tot = m.markets.find(x => x.type === "TOTAL");
+    const markets = m.markets || [];
+    const tot = markets.find(x => x.type === "TOTAL");
+    const ml = markets.find(x => x.type === "ML");
     const clvObj = clvStore[m.id];
     const hasScore = m.homeScore != null && m.awayScore != null;
     const isB2B = m.home.rest === 0 || m.away.rest === 0;
@@ -591,6 +684,7 @@ function renderMatchList() {
             </div>
           </div>
           <div class="text-right text-xs shrink-0 pl-2 border-l border-slate-800">
+            ${ml ? `<div class="text-[10px] text-sky-300">MS: <strong>${ml.home.toFixed(2)}</strong> / <strong>${ml.away.toFixed(2)}</strong></div>` : ''}
             <div class="text-slate-400">Barem: <strong class="text-white">${tot ? tot.line : '5.5'}</strong></div>
             <div class="text-[10px] text-slate-300">Ü: <strong class="text-emerald-400">${tot?.over ? tot.over.toFixed(2) : '-'}</strong> • A: <strong class="text-rose-400">${tot?.under ? tot.under.toFixed(2) : '-'}</strong></div>
           </div>
@@ -599,7 +693,10 @@ function renderMatchList() {
           <button data-match-id="${m.id}" class="btn-analyze col-span-2 py-2.5 rounded-xl bg-slate-800 hover:bg-sky-500 text-white font-bold text-xs transition border border-slate-700 hover:border-sky-500">🎯 Tahmin Al</button>
           <button data-clv-id="${m.id}" class="btn-clv py-2.5 rounded-xl bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 font-bold text-xs border border-emerald-500/30">🔒 CLV</button>
         </div>
-        <button data-odds-id="${m.id}" class="btn-odds w-full py-1.5 rounded-xl border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">Büro oranlarını gir</button>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-odds-id="${m.id}" class="btn-odds py-1.5 rounded-xl border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">Büro oranlarını gir</button>
+          <button data-arb-id="${m.id}" class="btn-to-arb py-1.5 rounded-xl border border-amber-500/30 text-amber-300 text-[11px] font-bold">⚖️ Arbitraj / İddaa</button>
+        </div>
       </div>`;
   }).join("");
 
@@ -633,6 +730,26 @@ function renderMatchList() {
       if (line > 0 && ov > 1 && un > 1) m.markets.push({ type: "TOTAL", line, over: ov, under: un });
       renderMatchList();
       renderAnalysisResult(predictHockeyMatch(m.league, m.home, m.away, m.markets));
+    });
+  });
+  list.querySelectorAll(".btn-to-arb").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const m = state.matches.find(x => x.id === btn.dataset.arbId);
+      if (!m) return;
+      const ml = (m.markets || []).find(x => x.type === "ML");
+      const tot = (m.markets || []).find(x => x.type === "TOTAL" && x.over > 1 && x.under > 1);
+      if (ml) {
+        document.getElementById("arbO1").value = ml.home.toFixed(2);
+        document.getElementById("arbO2").value = ml.away.toFixed(2);
+        document.getElementById("sharpOdd").value = ml.home.toFixed(2);
+      } else if (tot) {
+        document.getElementById("arbO1").value = tot.over.toFixed(2);
+        document.getElementById("arbO2").value = tot.under.toFixed(2);
+        document.getElementById("sharpOdd").value = tot.over.toFixed(2);
+      }
+      setArbMode(2);
+      switchTab("arbitrage");
+      showToast(`${m.home.name} - ${m.away.name} oranları aktarıldı.`);
     });
   });
 }
@@ -798,7 +915,7 @@ function renderSimChart(dist, line) {
   const labels = [], vals = [], colors = [];
   for (let g = 0; g <= 12; g++) {
     labels.push(`${g} Gol`);
-    vals.push(Number((dist[g] * 100).toFixed(2)));
+    vals.push(Number(((dist[g] || 0) * 100).toFixed(2)));
     colors.push(g > line ? "rgba(16, 185, 129, 0.78)" : "rgba(14, 165, 233, 0.72)");
   }
   const ctx = document.getElementById("simChart").getContext("2d");
@@ -838,6 +955,136 @@ function renderSavedBets() {
         </div>
       </div>`;
   }).join("");
+}
+
+/* ====== ARBİTRAJ & İDDAA HESAPLAYICI ====== */
+function setArbMode(mode) {
+  state.arbMode = mode;
+  document.getElementById("arbInputs2").classList.toggle("hidden", mode !== 2);
+  document.getElementById("arbInputs3").classList.toggle("hidden", mode !== 3);
+  document.getElementById("arbMode2Btn").classList.toggle("bg-sky-500", mode === 2);
+  document.getElementById("arbMode2Btn").classList.toggle("text-white", mode === 2);
+  document.getElementById("arbMode2Btn").classList.toggle("text-slate-300", mode !== 2);
+  document.getElementById("arbMode3Btn").classList.toggle("bg-sky-500", mode === 3);
+  document.getElementById("arbMode3Btn").classList.toggle("text-white", mode === 3);
+  document.getElementById("arbMode3Btn").classList.toggle("text-slate-300", mode !== 3);
+  calcArbitrage();
+}
+
+function calcArbitrage() {
+  const stake = num(document.getElementById("arbStake").value) || 1000;
+  const box = document.getElementById("arbResultBox");
+  box.classList.remove("hidden");
+
+  if (state.arbMode === 2) {
+    const o1 = num(document.getElementById("arbO1").value);
+    const o2 = num(document.getElementById("arbO2").value);
+    if (!(o1 > 1 && o2 > 1)) {
+      box.className = "rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300";
+      box.textContent = "Lütfen 1.00'dan büyük iki geçerli oran girin.";
+      return;
+    }
+    const inv = (1 / o1) + (1 / o2);
+    const s1 = (stake * (1 / o1)) / inv;
+    const s2 = stake - s1;
+    const ret = s1 * o1;
+    const profit = ret - stake;
+    const roi = ((1 / inv) - 1) * 100;
+    const isArb = inv < 1;
+
+    box.className = `rounded-xl border p-3.5 space-y-2 text-xs ${
+      isArb ? "border-emerald-500/40 bg-emerald-500/10" : "border-amber-500/30 bg-slate-800/70"
+    }`;
+    box.innerHTML = `
+      <div class="flex items-center justify-between">
+        <span class="font-extrabold ${isArb ? 'text-emerald-400' : 'text-amber-300'}">${isArb ? '✅ ARBİTRAJ FIRSATI VAR!' : '⚠️ Arbitraj Yok (Büro Marjlı)'}</span>
+        <span class="font-bold text-white">Toplam Oran: ${(inv * 100).toFixed(2)}%</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <div class="rounded-lg bg-slate-900/70 p-2"><div class="text-[10px] text-slate-400">Seçim 1 (@${o1.toFixed(2)})</div><div class="text-sm font-extrabold text-sky-400">${s1.toFixed(2)} TL</div></div>
+        <div class="rounded-lg bg-slate-900/70 p-2"><div class="text-[10px] text-slate-400">Seçim 2 (@${o2.toFixed(2)})</div><div class="text-sm font-extrabold text-rose-400">${s2.toFixed(2)} TL</div></div>
+      </div>
+      <div class="flex items-center justify-between pt-1 border-t border-slate-700/60">
+        <span class="text-slate-300">Garanti Dönüş: <strong class="text-white">${ret.toFixed(2)} TL</strong></span>
+        <span class="font-extrabold ${profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${profit >= 0 ? '+' : ''}${profit.toFixed(2)} TL (${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%)</span>
+      </div>`;
+  } else {
+    const o1 = num(document.getElementById("arb3O1").value);
+    const ox = num(document.getElementById("arb3OX").value);
+    const o2 = num(document.getElementById("arb3O2").value);
+    if (!(o1 > 1 && ox > 1 && o2 > 1)) {
+      box.className = "rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300";
+      box.textContent = "Lütfen 1.00'dan büyük üç geçerli oran girin.";
+      return;
+    }
+    const inv = (1 / o1) + (1 / ox) + (1 / o2);
+    const s1 = (stake * (1 / o1)) / inv;
+    const sx = (stake * (1 / ox)) / inv;
+    const s2 = stake - s1 - sx;
+    const ret = s1 * o1;
+    const profit = ret - stake;
+    const roi = ((1 / inv) - 1) * 100;
+    const isArb = inv < 1;
+
+    box.className = `rounded-xl border p-3.5 space-y-2 text-xs ${
+      isArb ? "border-emerald-500/40 bg-emerald-500/10" : "border-amber-500/30 bg-slate-800/70"
+    }`;
+    box.innerHTML = `
+      <div class="flex items-center justify-between">
+        <span class="font-extrabold ${isArb ? 'text-emerald-400' : 'text-amber-300'}">${isArb ? '✅ 3 YÖNLÜ ARBİTRAJ VAR!' : '⚠️ Arbitraj Yok (Büro Marjlı)'}</span>
+        <span class="font-bold text-white">Toplam: ${(inv * 100).toFixed(2)}%</span>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 pt-1 text-center">
+        <div class="rounded-lg bg-slate-900/70 p-2"><div class="text-[10px] text-slate-400">1 (@${o1.toFixed(2)})</div><div class="text-xs font-extrabold text-sky-400">${s1.toFixed(1)} TL</div></div>
+        <div class="rounded-lg bg-slate-900/70 p-2"><div class="text-[10px] text-slate-400">X (@${ox.toFixed(2)})</div><div class="text-xs font-extrabold text-amber-400">${sx.toFixed(1)} TL</div></div>
+        <div class="rounded-lg bg-slate-900/70 p-2"><div class="text-[10px] text-slate-400">2 (@${o2.toFixed(2)})</div><div class="text-xs font-extrabold text-rose-400">${s2.toFixed(1)} TL</div></div>
+      </div>
+      <div class="flex items-center justify-between pt-1 border-t border-slate-700/60">
+        <span class="text-slate-300">Garanti Dönüş: <strong class="text-white">${ret.toFixed(2)} TL</strong></span>
+        <span class="font-extrabold ${profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${profit >= 0 ? '+' : ''}${profit.toFixed(2)} TL (${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%)</span>
+      </div>`;
+  }
+}
+
+function scanLoadedArbitrage() {
+  const el = document.getElementById("arbScanResult");
+  const hits = [];
+  for (const m of state.matches) {
+    for (const mk of (m.markets || [])) {
+      if (mk.type === "ML" && mk.home > 1 && mk.away > 1) {
+        const inv = (1 / mk.home) + (1 / mk.away);
+        if (inv < 1) hits.push({ m, label: "MS", roi: ((1 / inv) - 1) * 100, o1: mk.home, o2: mk.away });
+      }
+      if (mk.type === "TOTAL" && mk.over > 1 && mk.under > 1) {
+        const inv = (1 / mk.over) + (1 / mk.under);
+        if (inv < 1) hits.push({ m, label: `${mk.line} Ü/A`, roi: ((1 / inv) - 1) * 100, o1: mk.over, o2: mk.under });
+      }
+    }
+  }
+  if (!hits.length) {
+    el.innerHTML = `<span class="text-slate-400">Yüklü ${state.matches.length} maç arasında saf arbitraj (%100 altı) bulunamadı. İddaa oranını elle girerek kıyaslayabilirsin.</span>`;
+    return;
+  }
+  el.innerHTML = hits.map(h => `
+    <div class="mt-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 p-2 text-emerald-300">
+      <strong>${h.m.league}:</strong> ${h.m.home.name} - ${h.m.away.name} (${h.label}) • <strong>+${h.roi.toFixed(2)}%</strong> (${h.o1.toFixed(2)} / ${h.o2.toFixed(2)})
+    </div>`).join("");
+}
+
+function calcIddaaValue() {
+  const iddaa = num(document.getElementById("iddaaOdd").value);
+  const sharp = num(document.getElementById("sharpOdd").value);
+  const box = document.getElementById("iddaaResultBox");
+  if (!(iddaa > 1 && sharp > 1)) return;
+  box.classList.remove("hidden");
+  const fairProb = 1 / sharp;
+  const evPct = (fairProb * iddaa - 1) * 100;
+  const diffPct = ((iddaa / sharp) - 1) * 100;
+  box.innerHTML = `
+    <div class="flex justify-between"><span class="text-slate-400">Adil Olasılık:</span><strong class="text-white">%${(fairProb * 100).toFixed(1)}</strong></div>
+    <div class="flex justify-between"><span class="text-slate-400">Oran Farkı:</span><strong class="${diffPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(2)}%</strong></div>
+    <div class="flex justify-between pt-1 border-t border-slate-700"><span class="text-slate-300 font-bold">Beklenen Değer (EV):</span><strong class="${evPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${evPct >= 0 ? '+' : ''}${evPct.toFixed(2)}%</strong></div>
+    <div class="text-[11px] pt-1 ${evPct >= 0 ? 'text-emerald-300' : 'text-amber-300'}">${evPct >= 0 ? '✅ İddaa bu oranda değer (+EV) veriyor.' : '⚠️ İddaa oranı piyasa/adil oranın altında; negatif EV.'}</div>`;
 }
 
 async function fetchJsonWithFallback(url, timeoutMs = 10000) {
@@ -930,7 +1177,7 @@ async function fetchLiveScoreboard() {
   }
 }
 
-// 2) GitHub Actions -> europe-games.json (AHL, SHL, Liiga, DEL, NL, KHL)
+// 2) GitHub Actions -> europe-games.json (AHL, SHL, Liiga)
 async function fetchEuropeGamesJson(leagueCode) {
   try {
     showToast(`${leagueCode} maçları europe-games.json'dan yükleniyor...`);
@@ -955,7 +1202,7 @@ async function fetchEuropeGamesJson(leagueCode) {
       awayScore: g.awayScore ?? null,
       home: getTeamData(leagueCode, g.home),
       away: getTeamData(leagueCode, g.away),
-      markets: [{ type: "TOTAL", line: 5.5, over: null, under: null }]
+      markets: g.markets?.length ? g.markets : [{ type: "TOTAL", line: 5.5, over: null, under: null }]
     }));
     state.matches = [...parsed, ...state.matches.filter(m => m.league !== leagueCode)];
     renderMatchList();
@@ -1033,7 +1280,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("matchList").insertAdjacentHTML("beforebegin", `
     <details class="rounded-2xl bg-slate-900 border border-slate-800 p-3 text-xs space-y-2">
       <summary class="font-bold text-sky-300 cursor-pointer">Avrupa Ligleri Fikstürü (europe-games.json)</summary>
-      <p class="text-[11px] text-slate-400">GitHub Actions üzerinden otomatik güncellenen AHL, SHL, Liiga, DEL, NL ve KHL maçlarını çeker.</p>
+      <p class="text-[11px] text-slate-400">GitHub Actions üzerinden otomatik güncellenen AHL, SHL ve Liiga maçlarını ve büro oranlarını çeker.</p>
       <button id="btnEuFetch" class="w-full py-2 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold">Bu Ligin Bugünkü Maçlarını Yükle</button>
     </details>
   `);
@@ -1044,6 +1291,13 @@ window.addEventListener("DOMContentLoaded", async () => {
       fetchEuropeGamesJson(state.activeLeague);
     }
   });
+
+  // Arbitraj & İddaa Eventleri
+  document.getElementById("arbMode2Btn").addEventListener("click", () => setArbMode(2));
+  document.getElementById("arbMode3Btn").addEventListener("click", () => setArbMode(3));
+  document.getElementById("btnCalcArb").addEventListener("click", calcArbitrage);
+  document.getElementById("btnScanArb").addEventListener("click", scanLoadedArbitrage);
+  document.getElementById("btnCalcIddaa").addEventListener("click", calcIddaaValue);
 
   document.getElementById("btnCopyAnalysis").addEventListener("click", () => {
     const r = state.lastAnalysis;
