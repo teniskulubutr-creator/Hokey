@@ -464,12 +464,30 @@ async function loadTeamStats() {
   } catch (e) {}
 }
 
+// ✅ Karakter / kısaltma toleranslı isim normalizasyonu
+function normTeam(s) {
+  return String(s || "").toLowerCase()
+    .replace(/ä/g, "a").replace(/ö/g, "o").replace(/å/g, "a").replace(/é/g, "e").replace(/ü/g, "u")
+    .replace(/[^a-z0-9]/g, "");
+}
+
 function getTeamData(leagueCode, teamName) {
   const l = LEAGUES[leagueCode] || LEAGUES.NHL;
   const db = state.teamStats[leagueCode]?.teams;
-  if (db && db[teamName]) {
-    const t = db[teamName];
-    return { name: teamName, gf: t.gf, ga: t.ga, sv: t.sv ?? l.avgSv, rest: t.rest ?? 2, fromDb: true };
+  if (db) {
+    if (db[teamName]) {
+      const t = db[teamName];
+      return { name: teamName, gf: t.gf, ga: t.ga, sv: t.sv ?? l.avgSv, rest: t.rest ?? 2, fromDb: true };
+    }
+    const target = normTeam(teamName);
+    const matchKey = Object.keys(db).find(k => {
+      const nk = normTeam(k);
+      return nk === target || nk.includes(target) || target.includes(nk);
+    });
+    if (matchKey) {
+      const t = db[matchKey];
+      return { name: teamName, gf: t.gf, ga: t.ga, sv: t.sv ?? l.avgSv, rest: t.rest ?? 2, fromDb: true };
+    }
   }
   return { name: teamName, gf: l.avgGoals, ga: l.avgGoals, sv: l.avgSv, rest: 2, fromDb: false };
 }
@@ -497,14 +515,41 @@ function predictHockeyMatch(leagueCode, home, away, markets = []) {
   const l = LEAGUES[leagueCode] || LEAGUES.NHL;
   const notes = [];
 
-  if (home.fromDb || away.fromDb) {
-    notes.push(`Sezonluk istatistikler hockey-stats.json dosyasından alındı (${home.name}: ${home.gf}/${home.ga}, ${away.name}: ${away.gf}/${away.ga}).`);
-  } else {
-    notes.push(`⚠️ ${home.name} / ${away.name} sezon istatistiği bulunamadı; ${l.code} lig ortalaması (${l.avgGoals.toFixed(2)} gol/takım) kullanıldı. Daha net sonuç için Özel Maç veya Büro Oranı gir.`);
-  }
+  const hasMl = markets.some(m => (m.type === "ML" && m.home > 1 && m.away > 1) || (m.type === "1X2" && m.home > 1 && m.draw > 1 && m.away > 1));
+  const hasTot = markets.some(m => m.type === "TOTAL" && m.line > 0 && m.over > 1 && m.under > 1);
 
   let lamH = ((home.gf || l.avgGoals) * (away.ga || l.avgGoals)) / l.avgGoals + l.hca / 2;
   let lamA = ((away.gf || l.avgGoals) * (home.ga || l.avgGoals)) / l.avgGoals - l.hca / 2;
+
+  if (home.fromDb || away.fromDb) {
+    notes.push(`Sezonluk istatistikler hockey-stats.json dosyasından alındı (${home.name}: ${home.gf}/${home.ga}, ${away.name}: ${away.gf}/${away.ga}).`);
+  } else if (hasMl || hasTot) {
+    // Sezon istatistiği olmayan liglerde canlı büro oranlarından (Sharp Implied) xG türet
+    const mlMkt = markets.find(m => m.type === "ML" && m.home > 1 && m.away > 1);
+    const m1x2 = markets.find(m => m.type === "1X2" && m.home > 1 && m.draw > 1 && m.away > 1);
+    const totMkt = markets.find(m => m.type === "TOTAL" && m.line > 0 && m.over > 1 && m.under > 1);
+
+    let impliedTotal = l.avgGoals * 2;
+    if (totMkt) {
+      const [impOv] = devigTwoWay(totMkt.over, totMkt.under);
+      impliedTotal = totMkt.line + (impOv - 0.5) * 1.4;
+    }
+
+    let impliedHShare = 0.53;
+    if (mlMkt) {
+      const [imp1] = devigTwoWay(mlMkt.home, mlMkt.away);
+      impliedHShare = imp1;
+    } else if (m1x2) {
+      const invSum = (1 / m1x2.home) + (1 / m1x2.draw) + (1 / m1x2.away);
+      impliedHShare = ((1 / m1x2.home) + 0.5 * (1 / m1x2.draw)) / invSum;
+    }
+
+    lamH = impliedTotal * impliedHShare;
+    lamA = impliedTotal * (1 - impliedHShare);
+    notes.push(`ℹ️ ${l.code} sezon verisi ESPN'de bulunmadığından takım gücü (${lamH.toFixed(2)} - ${lamA.toFixed(2)} xG) canlı büro oranlarından (Sharp De-Vig) türetildi.`);
+  } else {
+    notes.push(`⚠️ ${home.name} / ${away.name} verisi bulunamadı; ${l.code} lig ortalaması (${l.avgGoals.toFixed(2)} gol/takım) kullanıldı. Daha net sonuç için oran gir.`);
+  }
 
   const hSvDelta = ((home.sv || l.avgSv) - l.avgSv) * 0.12;
   const aSvDelta = ((away.sv || l.avgSv) - l.avgSv) * 0.12;
