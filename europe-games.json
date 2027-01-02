@@ -1,55 +1,11 @@
 {
-  "updatedAt": "2027-01-01T22:43:42.847Z",
-  "date": "2027-01-01",
+  "updatedAt": "2027-01-02T07:48:13.691Z",
+  "date": "2027-01-02",
   "leagues": {
     "AHL": {
       "ok": true,
       "status": 200,
       "games": [
-        {
-          "id": "od-b6b299207c964acd13c08dbdb6c0e422",
-          "league": "AHL",
-          "dateTime": "2027-01-02T00:00:00Z",
-          "home": "Manitoba Moose",
-          "away": "Calgary Wranglers",
-          "homeScore": null,
-          "awayScore": null,
-          "markets": [
-            {
-              "type": "ML",
-              "home": 2.33,
-              "away": 1.61
-            },
-            {
-              "type": "TOTAL",
-              "line": 5.5,
-              "over": 1.82,
-              "under": 1.93
-            }
-          ]
-        },
-        {
-          "id": "od-dc2f0d94d681e2207b7ec5ca20e17c38",
-          "league": "AHL",
-          "dateTime": "2027-01-02T00:05:00Z",
-          "home": "W-B/Scranton Penguins",
-          "away": "Lehigh Valley Phantoms",
-          "homeScore": null,
-          "awayScore": null,
-          "markets": [
-            {
-              "type": "ML",
-              "home": 1.61,
-              "away": 2.33
-            },
-            {
-              "type": "TOTAL",
-              "line": 5.5,
-              "over": 1.83,
-              "under": 1.91
-            }
-          ]
-        },
         {
           "id": "od-e87e4904547f8318c467e51c9bdd394d",
           "league": "AHL",
@@ -105,14 +61,14 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.99,
-              "away": 1.83
+              "home": 1.84,
+              "away": 1.98
             },
             {
               "type": "TOTAL",
               "line": 5.5,
               "over": 1.68,
-              "under": 2.1
+              "under": 2.09
             }
           ]
         },
@@ -127,8 +83,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.98,
-              "away": 2.75
+              "home": 2.04,
+              "away": 2.7
             }
           ]
         },
@@ -143,8 +99,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 2.05,
-              "away": 1.78
+              "home": 2.11,
+              "away": 1.74
             },
             {
               "type": "TOTAL",
@@ -187,7 +143,7 @@
           "markets": [
             {
               "type": "ML",
-              "home": 2.21,
+              "home": 2.2,
               "away": 1.68
             },
             {
@@ -351,6 +307,28 @@
               "under": 1.88
             }
           ]
+        },
+        {
+          "id": "od-3f64a46efdce498a89f53361c2f99d81",
+          "league": "AHL",
+          "dateTime": "2027-01-03T19:00:00Z",
+          "home": "Manitoba Moose",
+          "away": "Calgary Wranglers",
+          "homeScore": null,
+          "awayScore": null,
+          "markets": [
+            {
+              "type": "ML",
+              "home": 2.19,
+              "away": 1.69
+            },
+            {
+              "type": "TOTAL",
+              "line": 5.5,
+              "over": 1.85,
+              "under": 1.89
+            }
+          ]
         }
       ]
     },
@@ -385,8 +363,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.45,
-              "away": 4.2
+              "home": 1.43,
+              "away": 4.3
             }
           ]
         },
@@ -401,8 +379,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.36,
-              "away": 3.15
+              "home": 1.38,
+              "away": 3.05
             }
           ]
         },
@@ -450,7 +428,7 @@
             {
               "type": "ML",
               "home": 1.58,
-              "away": 2.35
+              "away": 2.37
             }
           ]
         },
@@ -488,7 +466,7 @@
             {
               "type": "ML",
               "home": 1.93,
-              "away": 1.85
+              "away": 1.86
             }
           ]
         },
@@ -526,7 +504,7 @@
             {
               "type": "ML",
               "home": 1.41,
-              "away": 2.82
+              "away": 2.84
             }
           ]
         },
@@ -541,8 +519,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 2.45,
-              "away": 2.55
+              "home": 2.5,
+              "away": 2.45
             },
             {
               "type": "TOTAL",
@@ -585,8 +563,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 1.52,
-              "away": 2.47
+              "home": 1.53,
+              "away": 2.49
             }
           ]
         },
@@ -623,8 +601,8 @@
           "markets": [
             {
               "type": "ML",
-              "home": 2.08,
-              "away": 3.2
+              "home": 2.15,
+              "away": 3.1
             },
             {
               "type": "TOTAL",
