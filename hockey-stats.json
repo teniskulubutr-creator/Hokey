@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T06:58:15.930Z",
+  "updatedAt": "2027-01-02T12:07:22.917Z",
   "leagues": {
     "NHL": {
       "avgGoals": 3.18,
@@ -262,6 +262,21 @@
           "rest": 2
         }
       }
+    },
+    "AHL": {
+      "avgGoals": 2.78,
+      "teamCount": 0,
+      "teams": {}
+    },
+    "SHL": {
+      "avgGoals": 2.64,
+      "teamCount": 0,
+      "teams": {}
+    },
+    "LIIGA": {
+      "avgGoals": 2.58,
+      "teamCount": 0,
+      "teams": {}
     }
   }
 }
