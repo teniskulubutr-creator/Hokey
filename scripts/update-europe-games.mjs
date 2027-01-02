@@ -9,6 +9,15 @@ const LEAGUES = [
   { code: "LIIGA", key: "icehockey_liiga" }
 ];
 
+function pickBookmaker(bookmakers = []) {
+  if (!bookmakers.length) return null;
+  // Hem h2h hem totals sunan büroyu önceliklendir
+  const both = bookmakers.find(
+    b => b.markets?.some(m => m.key === "h2h") && b.markets?.some(m => m.key === "totals")
+  );
+  return both || bookmakers[0];
+}
+
 async function fetchLeague(l) {
   const url = `https://api.the-odds-api.com/v4/sports/${l.key}/odds/?apiKey=${encodeURIComponent(API_KEY)}&regions=eu&markets=h2h,totals`;
   try {
@@ -20,15 +29,28 @@ async function fetchLeague(l) {
     }
     const data = await res.json();
     const games = (data || []).map(e => {
-      const bm = e.bookmakers?.[0];
-      const get = (k, n) => bm?.markets?.find(x => x.key === k)?.outcomes?.find(o => o.name === n);
-      const h2hH = get("h2h", e.home_team)?.price ?? null;
-      const h2hA = get("h2h", e.away_team)?.price ?? null;
-      const ov = get("totals", "Over");
-      const un = get("totals", "Under");
+      const bm = pickBookmaker(e.bookmakers || []);
+      const h2hMarket = bm?.markets?.find(x => x.key === "h2h");
+      const totMarket = bm?.markets?.find(x => x.key === "totals");
+
+      const getOut = (mkt, name) => mkt?.outcomes?.find(o => o.name === name);
+      const h2hH = getOut(h2hMarket, e.home_team)?.price ?? null;
+      const h2hA = getOut(h2hMarket, e.away_team)?.price ?? null;
+      const h2hD = getOut(h2hMarket, "Draw")?.price ?? null;
+
+      const ov = getOut(totMarket, "Over");
+      const un = getOut(totMarket, "Under");
 
       const markets = [];
-      if (h2hH > 1 && h2hA > 1) markets.push({ type: "ML", home: h2hH, away: h2hA });
+      if (h2hH > 1 && h2hA > 1) {
+        if (h2hD > 1) {
+          // 3 yönlü 60 dk 1X2 marketi — sahte 2 yönlü arbitrajı önler
+          markets.push({ type: "1X2", home: h2hH, draw: h2hD, away: h2hA });
+        } else {
+          // Gerçek 2 yönlü (OT/SO dahil) ML marketi
+          markets.push({ type: "ML", home: h2hH, away: h2hA });
+        }
+      }
       if (ov?.price > 1 && un?.price > 1) {
         markets.push({ type: "TOTAL", line: ov.point, over: ov.price, under: un.price });
       }
