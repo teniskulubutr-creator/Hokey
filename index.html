@@ -390,7 +390,6 @@ const CLV_KEY = "rinksci_clv_v1";
 const BETS_KEY = "rinksci_bets_v1";
 const num = v => Number(String(v ?? "").replace(",", ".")) || 0;
 
-// ✅ DÜZELTME: AHL avgGoals 3.05 -> 2.78 çekildi (sabit 6.10 xG / 5.5 ÜST hatası giderildi)
 const LEAGUES = {
   NHL:   { code: "NHL", name: "National Hockey League (ABD/Kanada)", avgGoals: 3.02, avgSv: 90.4, hca: 0.22, otRate: 0.23, oddsKey: "icehockey_nhl", espn: "nhl" },
   AHL:   { code: "AHL", name: "American Hockey League", avgGoals: 2.78, avgSv: 90.3, hca: 0.20, otRate: 0.22, oddsKey: "icehockey_ahl", espn: null },
@@ -590,7 +589,6 @@ function predictHockeyMatch(leagueCode, home, away, markets = []) {
   let pOverClean = pushAdj > 0 ? pOverLine / pushAdj : 0.5;
   let pUnderClean = 1 - pOverClean;
 
-  // ✅ DÜZELTME: Toplam Gol (Üst/Alt) için de Büro Oranı De-Vig Blend eklendi
   if (tot) {
     const [impOv] = devigTwoWay(tot.over, tot.under);
     notes.push(`Sharp De-Vig ${tot.line} ÜST: %${(impOv * 100).toFixed(1)} | Poisson: %${(pOverClean * 100).toFixed(1)}`);
@@ -661,6 +659,7 @@ function renderMatchList() {
     const markets = m.markets || [];
     const tot = markets.find(x => x.type === "TOTAL");
     const ml = markets.find(x => x.type === "ML");
+    const m1x2 = markets.find(x => x.type === "1X2");
     const clvObj = clvStore[m.id];
     const hasScore = m.homeScore != null && m.awayScore != null;
     const isB2B = m.home.rest === 0 || m.away.rest === 0;
@@ -686,7 +685,8 @@ function renderMatchList() {
             </div>
           </div>
           <div class="text-right text-xs shrink-0 pl-2 border-l border-slate-800">
-            ${ml ? `<div class="text-[10px] text-sky-300">MS: <strong>${ml.home.toFixed(2)}</strong> / <strong>${ml.away.toFixed(2)}</strong></div>` : ''}
+            ${ml ? `<div class="text-[10px] text-sky-300">MS (OT): <strong>${ml.home.toFixed(2)}</strong> / <strong>${ml.away.toFixed(2)}</strong></div>` : ''}
+            ${m1x2 ? `<div class="text-[10px] text-amber-300">60dk: <strong>${m1x2.home.toFixed(2)}</strong> / <strong>${m1x2.draw.toFixed(2)}</strong> / <strong>${m1x2.away.toFixed(2)}</strong></div>` : ''}
             <div class="text-slate-400">Barem: <strong class="text-white">${tot ? tot.line : '5.5'}</strong></div>
             <div class="text-[10px] text-slate-300">Ü: <strong class="text-emerald-400">${tot?.over ? tot.over.toFixed(2) : '-'}</strong> • A: <strong class="text-rose-400">${tot?.under ? tot.under.toFixed(2) : '-'}</strong></div>
           </div>
@@ -738,18 +738,28 @@ function renderMatchList() {
     btn.addEventListener("click", () => {
       const m = state.matches.find(x => x.id === btn.dataset.arbId);
       if (!m) return;
-      const ml = (m.markets || []).find(x => x.type === "ML");
-      const tot = (m.markets || []).find(x => x.type === "TOTAL" && x.over > 1 && x.under > 1);
-      if (ml) {
+      const markets = m.markets || [];
+      const m1x2 = markets.find(x => x.type === "1X2" && x.home > 1 && x.draw > 1 && x.away > 1);
+      const ml = markets.find(x => x.type === "ML");
+      const tot = markets.find(x => x.type === "TOTAL" && x.over > 1 && x.under > 1);
+
+      if (m1x2) {
+        document.getElementById("arb3O1").value = m1x2.home.toFixed(2);
+        document.getElementById("arb3OX").value = m1x2.draw.toFixed(2);
+        document.getElementById("arb3O2").value = m1x2.away.toFixed(2);
+        document.getElementById("sharpOdd").value = m1x2.home.toFixed(2);
+        setArbMode(3);
+      } else if (ml) {
         document.getElementById("arbO1").value = ml.home.toFixed(2);
         document.getElementById("arbO2").value = ml.away.toFixed(2);
         document.getElementById("sharpOdd").value = ml.home.toFixed(2);
+        setArbMode(2);
       } else if (tot) {
         document.getElementById("arbO1").value = tot.over.toFixed(2);
         document.getElementById("arbO2").value = tot.under.toFixed(2);
         document.getElementById("sharpOdd").value = tot.over.toFixed(2);
+        setArbMode(2);
       }
-      setArbMode(2);
       switchTab("arbitrage");
       showToast(`${m.home.name} - ${m.away.name} oranları aktarıldı.`);
     });
@@ -948,8 +958,8 @@ function renderSavedBets() {
     return `
       <div class="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3 flex justify-between items-center">
         <div>
-          <div class="text-[10px] font-bold text-sky-400">${b.league} • ${b.match}</div>
-          <div class="text-xs font-extrabold text-white mt-0.5">${b.market}: ${b.pick} @ ${b.odds.toFixed(2)}</div>
+          <div class="text-[10px] font-bold text-sky-400">${b.league} •${b.match}</div>
+          <div class="text-xs font-extrabold text-white mt-0.5">${b.market}: ${b.pick} @${b.odds.toFixed(2)}</div>
         </div>
         <div class="text-right">
           <div class="text-xs font-extrabold text-emerald-400">${stakeTl} TL</div>
@@ -1055,11 +1065,21 @@ function scanLoadedArbitrage() {
     for (const mk of (m.markets || [])) {
       if (mk.type === "ML" && mk.home > 1 && mk.away > 1) {
         const inv = (1 / mk.home) + (1 / mk.away);
-        if (inv < 1) hits.push({ m, label: "MS", roi: ((1 / inv) - 1) * 100, o1: mk.home, o2: mk.away });
+        if (inv < 1) {
+          hits.push({ m, label: "MS (OT/SO)", roi: ((1 / inv) - 1) * 100, odds: `${mk.home.toFixed(2)} /${mk.away.toFixed(2)}` });
+        }
+      }
+      if (mk.type === "1X2" && mk.home > 1 && mk.draw > 1 && mk.away > 1) {
+        const inv = (1 / mk.home) + (1 / mk.draw) + (1 / mk.away);
+        if (inv < 1) {
+          hits.push({ m, label: "60dk 1X2", roi: ((1 / inv) - 1) * 100, odds: `${mk.home.toFixed(2)} /${mk.draw.toFixed(2)} / ${mk.away.toFixed(2)}` });
+        }
       }
       if (mk.type === "TOTAL" && mk.over > 1 && mk.under > 1) {
         const inv = (1 / mk.over) + (1 / mk.under);
-        if (inv < 1) hits.push({ m, label: `${mk.line} Ü/A`, roi: ((1 / inv) - 1) * 100, o1: mk.over, o2: mk.under });
+        if (inv < 1) {
+          hits.push({ m, label: `${mk.line} Ü/A`, roi: ((1 / inv) - 1) * 100, odds: `${mk.over.toFixed(2)} /${mk.under.toFixed(2)}` });
+        }
       }
     }
   }
@@ -1069,7 +1089,7 @@ function scanLoadedArbitrage() {
   }
   el.innerHTML = hits.map(h => `
     <div class="mt-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 p-2 text-emerald-300">
-      <strong>${h.m.league}:</strong> ${h.m.home.name} - ${h.m.away.name} (${h.label}) • <strong>+${h.roi.toFixed(2)}%</strong> (${h.o1.toFixed(2)} / ${h.o2.toFixed(2)})
+      <strong>${h.m.league}:</strong>${h.m.home.name} - ${h.m.away.name} (${h.label}) • <strong>+${h.roi.toFixed(2)}%</strong> (${h.odds})
     </div>`).join("");
 }
 
@@ -1203,7 +1223,7 @@ async function fetchEuropeGamesJson(leagueCode) {
     state.matches = [...parsed, ...state.matches.filter(m => m.league !== leagueCode)];
     renderMatchList();
     const dt = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
-    showToast(`${parsed.length} ${leagueCode} maçı yüklendi ${dt ? '(' + dt + ')' : ''}`);
+    showToast(`${parsed.length}${leagueCode} maçı yüklendi ${dt ? '(' + dt + ')' : ''}`);
   } catch (e) {
     showToast(e.message);
   }
@@ -1220,14 +1240,21 @@ async function fetchOddsApi() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     const data = await r.json();
     const list = data.filter(e => e.bookmakers?.length).map(e => {
-      const bm = e.bookmakers[0];
+      const bm = e.bookmakers.find(b => b.markets?.some(m => m.key === "h2h") && b.markets?.some(m => m.key === "totals")) || e.bookmakers[0];
       const get = (k, n) => bm.markets?.find(x => x.key === k)?.outcomes?.find(o => o.name === n);
       const h2hH = get("h2h", e.home_team)?.price;
       const h2hA = get("h2h", e.away_team)?.price;
+      const h2hD = get("h2h", "Draw")?.price;
       const ov = get("totals", "Over");
       const un = get("totals", "Under");
       const markets = [];
-      if (h2hH > 1 && h2hA > 1) markets.push({ type: "ML", home: h2hH, away: h2hA });
+      if (h2hH > 1 && h2hA > 1) {
+        if (h2hD > 1) {
+          markets.push({ type: "1X2", home: h2hH, draw: h2hD, away: h2hA });
+        } else {
+          markets.push({ type: "ML", home: h2hH, away: h2hA });
+        }
+      }
       if (ov && un && ov.price > 1 && un.price > 1) markets.push({ type: "TOTAL", line: ov.point, over: ov.price, under: un.price });
       return {
         id: "odhk-" + e.id, league: l.code,
@@ -1249,7 +1276,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   await loadTeamStats();
 
   const simSel = document.getElementById("simLeagueSelect");
-  simSel.innerHTML = Object.keys(LEAGUES).map(c => `<option value="${c}">${c} — ${LEAGUES[c].name}</option>`).join("");
+  simSel.innerHTML = Object.keys(LEAGUES).map(c => `<option value="${c}">${c} —${LEAGUES[c].name}</option>`).join("");
   simSel.addEventListener("change", () => {
     const l = LEAGUES[simSel.value];
     document.getElementById("inHomeGf").value = l.avgGoals;
@@ -1261,118 +1288,4 @@ window.addEventListener("DOMContentLoaded", async () => {
   });
 
   document.getElementById("matchList").insertAdjacentHTML("beforebegin", `
-    <details class="rounded-2xl bg-slate-900 border border-slate-800 p-3 text-xs space-y-2">
-      <summary class="font-bold text-emerald-300 cursor-pointer">Gerçek Büro Oranlarını Çek (The Odds API)</summary>
-      <input id="hkKey" placeholder="The Odds API anahtarı" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-white w-full" />
-      <button id="btnHkOdds" class="w-full py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold">Bu Ligin Oranlarını Çek</button>
-    </details>
-  `);
-  try { document.getElementById("hkKey").value = localStorage.getItem("ek_key") || ""; } catch (e) {}
-  document.getElementById("btnHkOdds").addEventListener("click", fetchOddsApi);
-
-  document.getElementById("matchList").insertAdjacentHTML("beforebegin", `
-    <details class="rounded-2xl bg-slate-900 border border-slate-800 p-3 text-xs space-y-2">
-      <summary class="font-bold text-sky-300 cursor-pointer">Avrupa Ligleri Fikstürü (europe-games.json)</summary>
-      <p class="text-[11px] text-slate-400">GitHub Actions üzerinden otomatik güncellenen AHL, SHL ve Liiga maçlarını ve büro oranlarını çeker.</p>
-      <button id="btnEuFetch" class="w-full py-2 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold">Bu Ligin Bugünkü Maçlarını Yükle</button>
-    </details>
-  `);
-  document.getElementById("btnEuFetch").addEventListener("click", () => {
-    if (state.activeLeague === "NHL") {
-      showToast("NHL için üstteki Yenile butonunu kullan.");
-    } else {
-      fetchEuropeGamesJson(state.activeLeague);
-    }
-  });
-
-  document.getElementById("arbMode2Btn").addEventListener("click", () => setArbMode(2));
-  document.getElementById("arbMode3Btn").addEventListener("click", () => setArbMode(3));
-  document.getElementById("btnCalcArb").addEventListener("click", calcArbitrage);
-  document.getElementById("btnScanArb").addEventListener("click", scanLoadedArbitrage);
-  document.getElementById("btnCalcIddaa").addEventListener("click", calcIddaaValue);
-
-  document.getElementById("btnCopyAnalysis").addEventListener("click", () => {
-    const r = state.lastAnalysis;
-    if (!r) return;
-    const text = [
-      `🏒 ${r.league.code} | ${r.homeName} vs ${r.awayName}`,
-      `📊 xG: ${r.expH.toFixed(2)} - ${r.expA.toFixed(2)} (Top: ${r.expTotal.toFixed(2)})`,
-      `🏆 OT/SO Dahil: MS1 %${r.homeWinProb.toFixed(0)} | MS2 %${r.awayWinProb.toFixed(0)}`,
-      `⏱ 60dk 1X2: %${r.pH60.toFixed(0)} / %${r.pD60.toFixed(0)} / %${r.pA60.toFixed(0)}`,
-      `🎯 Puck Line: Ev -1.5 %${r.pHomeMinus15.toFixed(0)} | Dep -1.5 %${r.pAwayMinus15.toFixed(0)}`,
-      `🔥 Barem ${r.line}: Üst %${r.pOverLine.toFixed(0)} | Alt %${r.pUnderLine.toFixed(0)} | 1P 1.5Ü %${r.p1POver15.toFixed(0)}`,
-      r.recs.length ? `✅ +EV: ${r.recs.map(x => `${x.pick} @${x.odds.toFixed(2)} (+%${x.ev.toFixed(1)})`).join(", ")}` : ""
-    ].filter(Boolean).join("\n");
-    navigator.clipboard.writeText(text).then(() => showToast("Analiz kopyalandı!")).catch(() => showToast("Kopyalanamadı."));
-  });
-
-  document.getElementById("btnCloseClvModal").addEventListener("click", () => document.getElementById("clvModal").classList.add("hidden"));
-  document.getElementById("btnSaveClvModal").addEventListener("click", () => {
-    if (!ACTIVE_CLV_MATCH_ID) return;
-    const open = num(document.getElementById("clvOpen").value);
-    const close = num(document.getElementById("clvClose").value);
-    if (!(open > 1 && close > 1)) return showToast("Geçerli oran girin.");
-    const s = getClv();
-    s[ACTIVE_CLV_MATCH_ID] = { side: document.getElementById("clvSide").value, open, close, clvPct: +(((open / close) - 1) * 100).toFixed(2) };
-    localStorage.setItem(CLV_KEY, JSON.stringify(s));
-    document.getElementById("clvModal").classList.add("hidden");
-    renderClvSummary();
-    renderMatchList();
-    showToast("CLV kaydedildi.");
-  });
-
-  document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-  document.getElementById("btnNewCustomMatch").addEventListener("click", () => switchTab("simulator"));
-  document.getElementById("btnFetchLive").addEventListener("click", fetchLiveScoreboard);
-  document.getElementById("btnClearSlip").addEventListener("click", () => { state.savedBets = []; localStorage.removeItem(BETS_KEY); renderSavedBets(); });
-  document.getElementById("inBankroll").addEventListener("input", renderSavedBets);
-
-  let autoTimer = null;
-  document.getElementById("btnAutoRefresh").addEventListener("click", () => {
-    const b = document.getElementById("btnAutoRefresh");
-    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = "Oto (15sn): Kapalı"; }
-    else { fetchLiveScoreboard(); autoTimer = setInterval(fetchLiveScoreboard, 15000); b.textContent = "Oto (15sn): Açık"; }
-  });
-
-  document.getElementById("btnRunCustomSim").addEventListener("click", () => {
-    const lCode = document.getElementById("simLeagueSelect").value;
-    const home = {
-      name: document.getElementById("inHomeName").value || "Ev Sahibi",
-      gf: num(document.getElementById("inHomeGf").value),
-      ga: num(document.getElementById("inHomeGa").value),
-      sv: num(document.getElementById("inHomeSv").value),
-      rest: num(document.getElementById("inHomeRest").value)
-    };
-    const away = {
-      name: document.getElementById("inAwayName").value || "Deplasman",
-      gf: num(document.getElementById("inAwayGf").value),
-      ga: num(document.getElementById("inAwayGa").value),
-      sv: num(document.getElementById("inAwaySv").value),
-      rest: num(document.getElementById("inAwayRest").value)
-    };
-    const hOdds = num(document.getElementById("inOddsH").value);
-    const aOdds = num(document.getElementById("inOddsA").value);
-    const line = num(document.getElementById("inLineTotal").value);
-    const ov = num(document.getElementById("inOddsOver").value);
-    const un = num(document.getElementById("inOddsUnder").value);
-    const markets = [];
-    if (hOdds > 1 && aOdds > 1) markets.push({ type: "ML", home: hOdds, away: aOdds });
-    if (line > 0 && ov > 1 && un > 1) markets.push({ type: "TOTAL", line, over: ov, under: un });
-
-    state.activeLeague = lCode;
-    renderLeaguePills();
-    renderLeagueHeader();
-    switchTab("matches");
-    renderAnalysisResult(predictHockeyMatch(lCode, home, away, markets));
-  });
-
-  renderLeaguePills();
-  renderLeagueHeader();
-  renderMatchList();
-  renderClvSummary();
-  if (window.lucide?.createIcons) lucide.createIcons();
-  fetchLiveScoreboard();
-});
-</script>
-</body>
-</html>
+    <details class="rounded-2
